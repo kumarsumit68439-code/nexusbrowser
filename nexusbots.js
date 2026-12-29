@@ -6,10 +6,27 @@ import { NexusAgent } from './agent.js';
 
 const rl = readline.createInterface({ input, output });
 
-async function main() {
-  console.log('\n🤖 === NexusBots OS (Universal AI Device & Browser Controller) ===\n');
+async function loadAgent() {
+  const provConfig = JSON.parse(await fs.readFile('./providers.json', 'utf-8'));
+  const preset = provConfig.presets[provConfig.activeProvider] || {};
+  const activeFallbacks = (provConfig.fallbackPool || []).filter(f => f.apiKey && f.apiKey.trim() !== '');
 
-  let provConfig = JSON.parse(await fs.readFile('./providers.json', 'utf-8'));
+  return {
+    provConfig,
+    activeFallbacks,
+    agent: new NexusAgent({
+      apiKey: provConfig.apiKey || process.env.NEXUS_API_KEY,
+      baseUrl: provConfig.customBaseUrl || preset.baseUrl,
+      model: provConfig.customModel || preset.defaultModel,
+      fallbackPool: activeFallbacks
+    })
+  };
+}
+
+async function main() {
+  console.log('\n🤖 === NexusBots OS v3.2 (Synced CLI + Web Dashboard + Auto-Fallback) ===\n');
+
+  let { provConfig } = await loadAgent();
 
   if (!provConfig.apiKey && !process.env.NEXUS_API_KEY) {
     console.log('Available Providers: groq, openrouter, gemini, nvidia, moonshot, huggingface, omniroute, custom');
@@ -17,7 +34,7 @@ async function main() {
     provConfig.activeProvider = prov;
 
     if (prov === 'custom') {
-      provConfig.customBaseUrl = (await rl.question('   Enter Custom Base URL (e.g. https://example.com): ')).trim();
+      provConfig.customBaseUrl = (await rl.question('   Enter Custom Base URL: ')).trim();
       provConfig.customModel = (await rl.question('   Enter Custom Model ID: ')).trim();
     } else {
       const preset = provConfig.presets[prov] || provConfig.presets.groq;
@@ -25,20 +42,10 @@ async function main() {
       if (mod) provConfig.customModel = mod;
     }
 
-    provConfig.apiKey = (await rl.question('3. Paste your API Key: ')).trim();
+    provConfig.apiKey = (await rl.question('3. Paste Primary API Key: ')).trim();
     await fs.writeFile('./providers.json', JSON.stringify(provConfig, null, 2));
-    console.log('✅ Settings saved to providers.json!\n');
+    console.log('✅ Synced with Dashboard (providers.json)!\n');
   }
-
-  const preset = provConfig.presets[provConfig.activeProvider] || {};
-  const agent = new NexusAgent({
-    apiKey: provConfig.apiKey || process.env.NEXUS_API_KEY,
-    baseUrl: provConfig.customBaseUrl || preset.baseUrl,
-    model: provConfig.customModel || preset.defaultModel, fallbackPool: provConfig.fallbackPool || []
-  });
-
-  console.log(`🚀 Active AI: [${provConfig.activeProvider.toUpperCase()}] | Model: ${agent.model}`);
-  console.log('Type your task (or "exit" to quit, "reset" to change API key/provider):\n');
 
   while (true) {
     const task = await rl.question('NexusBots > ');
@@ -46,12 +53,15 @@ async function main() {
     if (task.trim().toLowerCase() === 'reset') {
       provConfig.apiKey = '';
       await fs.writeFile('./providers.json', JSON.stringify(provConfig, null, 2));
-      console.log('🔄 API Key cleared. Restart nexusbots to reconfigure.');
+      console.log('🔄 Primary key cleared. Restart nexusbots or set via Web UI.');
       break;
     }
     if (!task.trim()) continue;
 
     try {
+      // Har command par latest Dashboard settings & fallback keys reload karein
+      const { agent, provConfig: latestCfg, activeFallbacks } = await loadAgent();
+      console.log(`🔌 Active: [${latestCfg.activeProvider.toUpperCase()}] ${agent.model} | Fallbacks: ${activeFallbacks.length}`);
       const reply = await agent.run(task);
       console.log('\n💡 Result:\n' + reply + '\n');
     } catch (e) {

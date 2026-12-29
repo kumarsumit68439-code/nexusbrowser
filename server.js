@@ -45,7 +45,7 @@ app.post('/api/agent', async (req, res) => {
     const agent = new NexusAgent({
       apiKey: finalApiKey,
       baseUrl: finalBaseUrl,
-      model: finalModel
+      model: finalModel, fallbackPool: provData.fallbackPool || []
     });
 
     logs.push(`🔌 Connected to [${provData.activeProvider.toUpperCase()}] | Model: ${finalModel}`);

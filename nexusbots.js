@@ -34,7 +34,7 @@ async function main() {
   const agent = new NexusAgent({
     apiKey: provConfig.apiKey || process.env.NEXUS_API_KEY,
     baseUrl: provConfig.customBaseUrl || preset.baseUrl,
-    model: provConfig.customModel || preset.defaultModel
+    model: provConfig.customModel || preset.defaultModel, fallbackPool: provConfig.fallbackPool || []
   });
 
   console.log(`🚀 Active AI: [${provConfig.activeProvider.toUpperCase()}] | Model: ${agent.model}`);

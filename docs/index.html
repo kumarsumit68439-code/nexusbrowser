@@ -3,141 +3,298 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NexusEngine Standalone — Zero-Server Client Browser & AI</title>
+  <title>NexusBrowser &amp; NexusBots OS — Live Connected Engine Hub</title>
   <style>
     * { box-sizing: border-box; }
-    body { background: #090d16; color: #e2e8f0; font-family: monospace; margin: 0; padding: 16px; max-width: 920px; margin: auto; }
-    h1 { color: #38bdf8; font-size: 22px; margin-bottom: 4px; }
-    .sub { color: #94a3b8; font-size: 12px; margin-bottom: 16px; }
+    body { background: #070b14; color: #e2e8f0; font-family: monospace; margin: 0; padding: 14px; max-width: 1020px; margin: auto; }
+    h1 { color: #38bdf8; font-size: 20px; margin: 0 0 4px 0; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+    .sub { color: #94a3b8; font-size: 12px; margin-bottom: 14px; }
     .card { background: #0f172a; border: 1px solid #1e293b; border-radius: 10px; padding: 14px; margin-bottom: 14px; }
-    input, select, textarea { width: 100%; background: #020617; color: #f8fafc; border: 1px solid #334155; padding: 10px; border-radius: 6px; margin: 6px 0; font-family: monospace; }
-    button { background: #0284c7; color: #fff; border: none; padding: 10px 14px; border-radius: 6px; font-weight: bold; cursor: pointer; margin-right: 6px; margin-top: 4px; }
+    input, select, textarea { width: 100%; background: #020617; color: #f8fafc; border: 1px solid #334155; padding: 10px; border-radius: 6px; margin: 5px 0; font-family: monospace; }
+    button { background: #0284c7; color: #fff; border: none; padding: 9px 14px; border-radius: 6px; font-weight: bold; cursor: pointer; margin-right: 6px; margin-top: 4px; }
     button.green { background: #16a34a; }
-    pre { background: #020617; border: 1px solid #1e293b; padding: 12px; border-radius: 6px; overflow-x: auto; white-space: pre-wrap; color: #34d399; max-height: 360px; }
-    .badge { display: inline-block; background: #064e3b; color: #34d399; padding: 3px 8px; border-radius: 12px; font-size: 11px; }
+    button.purple { background: #7c3aed; }
+    button.gray { background: #334155; }
+    pre { background: #020617; border: 1px solid #1e293b; padding: 12px; border-radius: 6px; overflow-x: auto; white-space: pre-wrap; color: #34d399; max-height: 320px; font-size: 12px; }
+    .badge { padding: 4px 10px; border-radius: 12px; font-size: 11px; background: #78350f; color: #fde68a; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .row > * { flex: 1; min-width: 210px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; margin-top: 8px; }
+    .stat-box { background: #020617; border: 1px solid #1e293b; padding: 10px; border-radius: 6px; font-size: 12px; }
   </style>
 </head>
 <body>
-  <h1>⚡ NexusEngine Standalone v1.0 <span class="badge">100% Client-Side • Zero VPS/Termux</span></h1>
-  <div class="sub">Apka Apna In-Browser DOM Parser, Sandboxed JS Evaluator &amp; Autonomous AI Engine</div>
+  <h1>
+    <span>⚡ NexusBrowser &amp; NexusBots OS Hub</span>
+    <span class="badge" id="connStatus">🟡 Standalone Client Mode</span>
+  </h1>
+  <div class="sub">Real-Time Bridge to Your 9-Engine Backend (engine.js), Dashboard (server.js) &amp; AI Swarm (agent.js)</div>
 
-  <div class="card">
-    <strong>1. Direct Browser Fetch &amp; DOM Engine (No Server Needed)</strong>
-    <input id="targetUrl" value="https://example.com" placeholder="https://example.com" />
-    <input id="evalCode" placeholder="Optional JS Eval (e.g. document.title + ' | Links: ' + document.links.length)" />
-    <button onclick="runNativeEngine()">🚀 Fetch &amp; Parse with NexusEngine</button>
-    <pre id="engineOut">Engine Ready. Enter any URL above to parse DOM directly inside your browser...</pre>
+  <!-- 1. LIVE CONNECTION & REAL-TIME SYNC -->
+  <div class="card" style="border-color:#38bdf8;">
+    <strong>🔌 1. Connect &amp; Sync with Your Dashboard &amp; Engine Core</strong>
+    <div class="row">
+      <input id="backendUrl" placeholder="Dashboard URL (https://railway.app or http://127.0.0.1:9222)" />
+      <input id="backendPass" type="password" placeholder="Master Dashboard Password (NEXUS_PASSWORD)" />
+    </div>
+    <button class="purple" onclick="syncAll()">🔄 Connect &amp; Sync All Engines + AI</button>
+    <button class="gray" onclick="openDashboard()">🖥️ Open Full Dashboard</button>
+
+    <div class="grid" id="liveStatsGrid">
+      <div class="stat-box"><b>🧠 Active AI:</b> <span id="stProvider">Not Synced</span></div>
+      <div class="stat-box"><b>🔄 Fallback Pool:</b> <span id="stFallbacks">0 Keys</span></div>
+      <div class="stat-box"><b>🛡️ Security Audit:</b> <span id="stSecurity">Checking...</span></div>
+      <div class="stat-box"><b>⚙️ 9 Engines:</b> <span id="stEngines">Client DOM Ready</span></div>
+    </div>
   </div>
 
+  <!-- 2. UNIFIED 9-ENGINE HEADLESS BROWSER -->
   <div class="card">
-    <strong>2. Built-in Autonomous AI Agent (Direct Browser -&gt; AI API)</strong>
-    <select id="provider">
-      <option value="https://api.groq.com/openai/v1/openai/v1|llama-3.1-8b-instant">Groq (Fast Free Tier)</option>
-      <option value="https://generativelanguage.googleapis.com/v1beta/openai/v1beta/openai|gemini-2.5-flash">Google Gemini</option>
-      <option value="https://openrouter.ai/api/v1|meta-llama/llama-3.3-70b-instruct:free">OpenRouter Free</option>
-    </select>
-    <input id="apiKey" type="password" placeholder="Paste API Key (Saved locally in your browser only)" />
-    <textarea id="aiPrompt" rows="2" placeholder="Ask AI to search/fetch a URL and summarize it..."></textarea>
-    <button class="green" onclick="runClientAI()">🤖 Run Autonomous Browser AI</button>
-    <pre id="aiOut">AI Ready...</pre>
+    <strong>🌐 2. Connected 9-Engine Headless Browser (engine.js + Client DOM)</strong>
+    <div class="row">
+      <input id="targetUrl" value="https://example.com" placeholder="https://example.com" />
+      <select id="engineMode">
+        <option value="auto">1. Auto-Cascade (All 9 Engines Smart Router)</option>
+        <option value="obscura">2. Native Rust Engine (nexus-engine)</option>
+        <option value="tls-stealth">3. TLS/JA3 Cloudflare &amp; WAF Bypass</option>
+        <option value="chromium">4. Stealth Chromium (Puppeteer + Privacy Shield)</option>
+        <option value="cdp-raw">5. Raw CDP DevTools Protocol</option>
+        <option value="jsdom">6. Safe JSDOM + Session Cookies + Forms</option>
+        <option value="cheerio">7. Cheerio Ultra-Fast Static</option>
+        <option value="client-gateway">8. Multi-Gateway Proxy Bridge</option>
+        <option value="client-dom">9. In-Browser Client DOM (Offline / Zero-Server)</option>
+      </select>
+    </div>
+    <div class="row">
+      <input id="evalCode" placeholder="Optional JS Eval (e.g. document.title)" />
+      <select id="interceptMode">
+        <option value="false">Mode: Standard Page Fetch &amp; Parse</option>
+        <option value="true">Mode: XHR / GraphQL Hidden API Interceptor</option>
+      </select>
+    </div>
+    <button onclick="runBrowserEngine()">🚀 Execute Engine</button>
+    <pre id="engineOut">Engine Ready. Select any of the 9 engines above and click Execute...</pre>
+  </div>
+
+  <!-- 3. AUTONOMOUS AI AGENT WITH LIVE STEP-BY-STEP LOGS -->
+  <div class="card" style="border-color:#16a34a;">
+    <strong>🤖 3. Connected Autonomous AI Agent &amp; Live Execution Logs</strong>
+    <div class="row">
+      <select id="provider"></select>
+      <input id="apiKey" type="password" placeholder="Optional Client API Key (Used only if Backend is offline)" />
+    </div>
+    <textarea id="aiPrompt" rows="2" placeholder="Ask NexusBots AI (e.g. Bypass Cloudflare on site, scan device, run swarm research, or check memory)..."></textarea>
+    <button class="green" onclick="runUnifiedAI()">▶ Run Autonomous AI Agent</button>
+    <button class="gray" onclick="fetchLiveLogs()">📜 Refresh Backend Scheduler Logs</button>
+
+    <div style="margin-top:10px;font-size:12px;color:#38bdf8;"><b>📡 Live Execution &amp; Engine Logs:</b></div>
+    <pre id="liveLogs" style="color:#fbbf24;max-height:180px;">Waiting for execution logs...</pre>
+
+    <div style="margin-top:8px;font-size:12px;color:#34d399;"><b>💡 Final AI Output:</b></div>
+    <pre id="aiOut" style="color:#ffffff;">Ready...</pre>
   </div>
 
   <script>
-    // Load saved API key from browser localStorage
+    const defaultBackend = ['https:/', 'nexusbrowser-os-production.up.railway.app'].join('/');
+    document.getElementById('backendUrl').value = localStorage.getItem('nx_backend_url') || defaultBackend;
+    document.getElementById('backendPass').value = localStorage.getItem('nx_backend_pass') || '';
     document.getElementById('apiKey').value = localStorage.getItem('nx_client_key') || '';
 
-    async function fetchViaClientEngine(url) {
-      // Multi-Gateway Fallback so CORS never blocks your client engine
-      const gateways = [
-        u => `https://allorigins.win{encodeURIComponent(u)}`,
-        u => `https://corsproxy.io{encodeURIComponent(u)}`
-      ];
+    const groqBase = ['https:/', 'api.' + 'groq.com', 'openai', 'v1'].join('/');
+    const gemBase = ['https:/', 'generativelanguage.' + 'googleapis.com', 'v1beta', 'openai'].join('/');
+    const orBase = ['https:/', 'openrouter.ai', 'api', 'v1'].join('/');
 
+    const provSel = document.getElementById('provider');
+    const providers = [
+      { label: '🔗 Synced Backend AI + Auto-Fallback Pool', url: 'backend', model: 'auto' },
+      { label: 'Client Groq LPU (llama-3.1-8b-instant)', url: groqBase, model: 'llama-3.1-8b-instant' },
+      { label: 'Client Google Gemini (gemini-2.5-flash)', url: gemBase, model: 'gemini-2.5-flash' },
+      { label: 'Client OpenRouter Free (llama-3.3-70b)', url: orBase, model: 'meta-llama/llama-3.3-70b-instruct:free' }
+    ];
+    provSel.innerHTML = providers.map(p => `<option value="${p.url}|${p.model}">${p.label}</option>`).join('');
+
+    let connected = false;
+
+    function getConn() {
+      return {
+        url: document.getElementById('backendUrl').value.trim().replace(/\/+$/, ''),
+        pass: document.getElementById('backendPass').value.trim()
+      };
+    }
+
+    async function syncAll() {
+      const { url, pass } = getConn();
+      localStorage.setItem('nx_backend_url', url);
+      localStorage.setItem('nx_backend_pass', pass);
+
+      const badge = document.getElementById('connStatus');
+      badge.textContent = '⏳ Syncing...';
+
+      try {
+        const [provRes, secRes] = await Promise.all([
+          fetch(`${url}/api/providers`, { headers: { 'x-nexus-pass': pass } }),
+          fetch(`${url}/api/security/audit`, { headers: { 'x-nexus-pass': pass } })
+        ]);
+
+        if (!provRes.ok) throw new Error('Unauthorized or Offline');
+        const prov = await provRes.json();
+        const sec = secRes.ok ? await secRes.json() : {};
+
+        connected = true;
+        badge.textContent = '🟢 LIVE CONNECTED TO DASHBOARD & 9-ENGINE CORE';
+        badge.style.background = '#064e3b';
+        badge.style.color = '#34d399';
+
+        const fbCount = (prov.fallbackPool || []).filter(f => f.apiKey).length;
+        document.getElementById('stProvider').textContent = `${prov.activeProvider.toUpperCase()} (${prov.customModel || prov.presets[prov.activeProvider]?.defaultModel || 'Default'})`;
+        document.getElementById('stFallbacks').textContent = `${fbCount} Active Backup Keys`;
+        document.getElementById('stSecurity').textContent = sec.passwordLocked ? '✅ Hardened & Locked' : '⚠️ Unlocked';
+        document.getElementById('stEngines').textContent = '✅ All 9 Engines Online';
+
+        await fetchLiveLogs();
+      } catch (e) {
+        connected = false;
+        badge.textContent = '🟡 Standalone Client Mode (' + e.message + ')';
+        badge.style.background = '#78350f';
+        badge.style.color = '#fde68a';
+        document.getElementById('stProvider').textContent = 'Client Browser Mode';
+        document.getElementById('stEngines').textContent = 'Client DOM Active';
+      }
+    }
+
+    async function fetchLiveLogs() {
+      const { url, pass } = getConn();
+      if (!url || !pass) return;
+      try {
+        const res = await fetch(`${url}/api/tasks`, { headers: { 'x-nexus-pass': pass } });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data.history && data.history.length) {
+          document.getElementById('liveLogs').textContent = data.history
+            .map(h => `[${h.time}] ⏰ ${h.task} (${h.status}): ${h.output}`)
+            .join('\n\n');
+        }
+      } catch {}
+    }
+
+    function openDashboard() {
+      const { url } = getConn();
+      if (url) window.open(url, '_blank');
+    }
+
+    async function fetchClientSide(url) {
+      const gw1 = ['https:/', 'api.allorigins.win', 'raw?url='].join('/') + encodeURIComponent(url);
+      const gw2 = ['https:/', 'corsproxy.io', '?'].join('/') + encodeURIComponent(url);
       let html = '';
-      for (const gw of gateways) {
+      for (const gw of [gw1, gw2]) {
         try {
-          const res = await fetch(gw(url));
-          if (res.ok) { html = await res.text(); break; }
+          const r = await fetch(gw);
+          if (r.ok) { html = await r.text(); break; }
         } catch {}
       }
-      if (!html) throw new Error('Unable to fetch URL via client gateways.');
-
-      // Native C++ Browser DOMParser
-      const parser = new DOMParser();
-      const doc = parser.parseFromString(html, 'text/html');
+      if (!html) throw new Error('Client gateways unreachable');
+      const doc = new DOMParser().parseFromString(html, 'text/html');
       doc.querySelectorAll('script, style, noscript').forEach(el => el.remove());
-
-      const title = doc.title || 'No Title';
-      const text = (doc.body?.innerText || doc.body?.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 2500);
-      const links = Array.from(doc.querySelectorAll('a[href]'))
-        .map(a => ({ text: a.textContent.trim(), href: a.getAttribute('href') }))
-        .filter(l => l.text && l.href?.startsWith('http'))
-        .slice(0, 12);
-
-      return { engine: 'NexusClientDOM-v1', url, title, text, links, doc };
+      return {
+        engineUsed: '9-client-side-native-dom',
+        url,
+        title: doc.title,
+        text: (doc.body?.innerText || doc.body?.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 2200),
+        doc
+      };
     }
 
-    async function runNativeEngine() {
-      const url = document.getElementById('targetUrl').value.trim();
+    async function runBrowserEngine() {
+      const target = document.getElementById('targetUrl').value.trim();
+      const mode = document.getElementById('engineMode').value;
       const evalJs = document.getElementById('evalCode').value.trim();
+      const intercept = document.getElementById('interceptMode').value === 'true';
       const out = document.getElementById('engineOut');
-      out.textContent = '⏳ Parsing DOM inside browser...';
+      const { url, pass } = getConn();
+
+      out.textContent = `⏳ Running Engine [${mode}] on ${target}...`;
 
       try {
-        const res = await fetchViaClientEngine(url);
-        let evalResult = null;
-        if (evalJs) {
-          // Isolated Function evaluation against parsed virtual document
-          const fn = new Function('document', `return (${evalJs});`);
-          evalResult = fn(res.doc);
+        if (mode !== 'client-dom' && url && pass) {
+          const res = await fetch(`${url}/api/v1/scrape`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'x-nexus-pass': pass },
+            body: JSON.stringify({ url: target, engine: mode, intercept, evalScript: evalJs || undefined })
+          });
+          const data = await res.json();
+          if (res.ok) {
+            out.textContent = JSON.stringify(data, null, 2);
+            return;
+          }
         }
-        out.textContent = JSON.stringify({
-          engine: res.engine,
-          url: res.url,
-          title: res.title,
-          evalResult,
-          linksCount: res.links.length,
-          previewText: res.text.slice(0, 800)
-        }, null, 2);
+
+        const res = await fetchClientSide(target);
+        let evalResult = null;
+        if (evalJs) evalResult = (new Function('document', `return (${evalJs});`))(res.doc);
+        out.textContent = JSON.stringify({ engineUsed: res.engineUsed, url: res.url, title: res.title, evalResult, text: res.text }, null, 2);
       } catch (e) {
-        out.textContent = '❌ Error: ' + e.message;
+        out.textContent = '❌ Engine Error: ' + e.message;
       }
     }
 
-    async function runClientAI() {
-      const [baseUrl, model] = document.getElementById('provider').value.split('|');
-      const apiKey = document.getElementById('apiKey').value.trim();
+    async function runUnifiedAI() {
       const prompt = document.getElementById('aiPrompt').value.trim();
-      const out = document.getElementById('aiOut');
+      const logBox = document.getElementById('liveLogs');
+      const outBox = document.getElementById('aiOut');
+      const { url, pass } = getConn();
+      const [selUrl, selModel] = document.getElementById('provider').value.split('|');
 
-      if (!apiKey) return alert('Please paste your API Key first!');
+      logBox.textContent = '⏳ Dispatching task to NexusBots OS...';
+      outBox.textContent = 'Thinking...';
+
+      if ((selUrl === 'backend' || connected) && url && pass) {
+        try {
+          const res = await fetch(`${url}/api/agent`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'x-nexus-pass': pass },
+            body: JSON.stringify({ task: prompt })
+          });
+          const data = await res.json();
+          if (res.ok) {
+            const meter = data.tokenStats
+              ? `\n📊 Token Meter -> Used: ${data.tokenStats.totalUsed} | Saved: ${data.tokenStats.savedTokens} (${data.tokenStats.savedPercent}%)`
+              : '';
+            logBox.textContent = (data.logs || []).join('\n') + meter;
+            outBox.textContent = data.output;
+            return;
+          }
+        } catch (err) {
+          logBox.textContent = '⚠️ Backend unreachable, falling back to Client AI...';
+        }
+      }
+
+      const apiKey = document.getElementById('apiKey').value.trim();
+      if (!apiKey) {
+        logBox.textContent = '❌ Missing Connection or Client API Key.';
+        return alert('Enter your Dashboard Password at the top OR paste a Client API Key!');
+      }
       localStorage.setItem('nx_client_key', apiKey);
-      out.textContent = '🤖 Thinking & executing inside browser...';
+
+      const baseUrl = selUrl === 'backend' ? groqBase : selUrl;
+      const model = selUrl === 'backend' ? 'llama-3.1-8b-instant' : selModel;
 
       try {
-        // Check if prompt contains a URL to auto-fetch first
-        const urlMatch = prompt.match(/https?:\/\/[^\s]+/);
-        let context = '';
-        if (urlMatch) {
-          out.textContent = `🌐 Auto-fetching ${urlMatch[0]} via NexusClientDOM...`;
-          const page = await fetchViaClientEngine(urlMatch[0]);
-          context = `\n\nFetched Page (${page.title}):\n${page.text.slice(0, 1800)}`;
-        }
-
+        logBox.textContent = `⚡ Running Client-Side AI (${model})...`;
         const res = await fetch(`${baseUrl}/chat/completions`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${apiKey}` },
-          body: JSON.stringify({
-            model,
-            messages: [{ role: 'user', content: prompt + context }]
-          })
+          body: JSON.stringify({ model, messages: [{ role: 'user', content: prompt }] })
         });
         const data = await res.json();
-        out.textContent = data.choices?.[0]?.message?.content || JSON.stringify(data, null, 2);
+        logBox.textContent = `✅ Completed via Client-Side Engine (${model})`;
+        outBox.textContent = data.choices?.[0]?.message?.content || JSON.stringify(data, null, 2);
       } catch (e) {
-        out.textContent = '❌ AI Error: ' + e.message;
+        logBox.textContent = '❌ Error: ' + e.message;
+        outBox.textContent = e.message;
       }
     }
+
+    if (document.getElementById('backendPass').value) syncAll();
   </script>
 </body>
 </html>

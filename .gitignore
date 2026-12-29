@@ -7,3 +7,8 @@ telegram.json
 *.png
 memory.json
 sandbox/
+
+# Sensitive Bot & Backup Configs
+whatsapp.json
+discord.json
+*.bak

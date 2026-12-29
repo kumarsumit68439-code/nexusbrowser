@@ -254,5 +254,49 @@
 
     checkLock();
   </script>
+
+<div class="card" id="whatsapp-bot-panel" style="margin-top:16px; padding:16px; border:1px solid #30363d; border-radius:8px;">
+  <h3>💬 WhatsApp Bot Control (Hardened Whitelist)</h3>
+  <label><input type="checkbox" id="waEnabled"> Enable WhatsApp Bot</label><br><br>
+  <input type="text" id="waPhoneId" placeholder="Meta Phone Number ID" style="width:100%; margin-bottom:8px;">
+  <input type="password" id="waToken" placeholder="Meta Cloud API Access Token" style="width:100%; margin-bottom:8px;">
+  <input type="text" id="waAllowedPhone" placeholder="Allowed Phone (e.g. 9198XXXXXXXX)" style="width:100%; margin-bottom:8px;">
+  <button onclick="saveWAConfig()">Save Secure Config</button>
+  <hr style="border-color:#30363d; margin:12px 0;">
+  <input type="text" id="waTestTo" placeholder="Recipient Number (9198XXXXXXXX)" style="width:100%; margin-bottom:8px;">
+  <input type="text" id="waTestMsg" placeholder="Message via NexusBots..." style="width:100%; margin-bottom:8px;">
+  <button onclick="sendWAMsg()">Send WhatsApp Message</button>
+  <pre id="waStatus">Ready</pre>
+</div>
+<script>
+  async function saveWAConfig() {
+    const token = localStorage.getItem("nexus_token") || localStorage.getItem("token") || "";
+    const res = await fetch("/api/whatsapp/config", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token },
+      body: JSON.stringify({
+        enabled: document.getElementById("waEnabled").checked,
+        phoneNumberId: document.getElementById("waPhoneId").value,
+        accessToken: document.getElementById("waToken").value,
+        allowedPhone: document.getElementById("waAllowedPhone").value
+      })
+    });
+    document.getElementById("waStatus").textContent = JSON.stringify(await res.json(), null, 2);
+  }
+
+  async function sendWAMsg() {
+    const token = localStorage.getItem("nexus_token") || localStorage.getItem("token") || "";
+    const res = await fetch("/api/whatsapp/send", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token },
+      body: JSON.stringify({
+        to: document.getElementById("waTestTo").value,
+        message: document.getElementById("waTestMsg").value
+      })
+    });
+    document.getElementById("waStatus").textContent = JSON.stringify(await res.json(), null, 2);
+  }
+</script>
+
 </body>
 </html>

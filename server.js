@@ -1,3 +1,5 @@
+import { getWhatsAppConfig, saveWhatsAppConfig, sendWhatsAppMessage } from "./whatsapp_bot.js";
+import { getDiscordConfig, saveDiscordConfig, sendDiscordAlert } from "./discord_bot.js";
 import 'dotenv/config';
 import express from 'express';
 import fs from 'fs/promises';
@@ -460,6 +462,50 @@ app.get('/', (req, res) => {
 
 const host = ['127', '0', '0', '1'].join('.');
 const PORT = process.env.PORT || 9222;
+
+// --- WhatsApp & Discord Bot Routes ---
+app.get("/api/whatsapp/config", async (req, res) => {
+  const cfg = await getWhatsAppConfig();
+  res.json({ ...cfg, accessToken: cfg.accessToken ? "********" : "" });
+});
+
+app.post("/api/whatsapp/config", async (req, res) => {
+  const current = await getWhatsAppConfig();
+  const updated = {
+    ...current,
+    ...req.body,
+    accessToken: req.body.accessToken && req.body.accessToken !== "********"
+      ? req.body.accessToken
+      : current.accessToken
+  };
+  await saveWhatsAppConfig(updated);
+  res.json({ status: "saved" });
+});
+
+app.post("/api/whatsapp/send", async (req, res) => {
+  const { to, message } = req.body;
+  res.json(await sendWhatsAppMessage(to, message));
+});
+
+app.get("/webhook/whatsapp", async (req, res) => {
+  const cfg = await getWhatsAppConfig();
+  if (req.query["hub.verify_token"] === cfg.verifyToken) return res.send(req.query["hub.challenge"]);
+  res.sendStatus(403);
+});
+
+app.post("/webhook/whatsapp", async (req, res) => {
+  const cfg = await getWhatsAppConfig();
+  const msg = req.body?.entry?.[0]?.changes?.[0]?.value?.messages?.[0];
+  if (msg && msg.from === cfg.allowedPhone && msg.text?.body) {
+    console.log("[WhatsApp Authorized]", msg.from, msg.text.body);
+  }
+  res.sendStatus(200);
+});
+
+app.post("/api/discord/send", async (req, res) => {
+  res.json(await sendDiscordAlert(req.body.message));
+});
+
 app.listen(PORT, host, async () => {
   await scheduler.reload();
   tgBot.start();

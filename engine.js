@@ -4,7 +4,6 @@ const execAsync = promisify(exec);
 import { JSDOM, VirtualConsole } from 'jsdom';
 import * as cheerio from 'cheerio';
 import puppeteer from 'puppeteer-core';
-import { chromium as pwChromium } from 'playwright-core';
 import fs from 'fs';
 
 export class NexusEngine {
@@ -175,33 +174,26 @@ export class NexusEngine {
 
   // ENGINE 4: Playwright Stealth Engine
   async fetchWithPlaywright(url, options = {}) {
+    if (process.platform === "android") {
+      const res = await this.fetchWithChromium(url, options);
+      return { ...res, engineUsed: "playwright-android-bridge" };
+    }
+    const { chromium: pwChromium } = await import("playwright-core");
     const execPath = this.findChromiumPath();
-    if (!execPath) throw new Error('Chromium binary required for Playwright on Termux.');
-
     const activeProxy = options.proxy || this.proxyUrl;
     const browser = await pwChromium.launch({
-      executablePath: execPath,
+      ...(execPath ? { executablePath: execPath } : {}),
       headless: true,
-      args: ['--no-sandbox', '--disable-setuid-sandbox'],
+      args: ["--no-sandbox", "--disable-setuid-sandbox"],
       ...(activeProxy ? { proxy: { server: activeProxy } } : {})
     });
-
     try {
       const page = await browser.newPage();
-      await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 35000 });
-      if (options.screenshotPath) {
-        await page.screenshot({ path: options.screenshotPath, fullPage: true });
-      }
+      await page.goto(url, { waitUntil: "domcontentloaded", timeout: 35000 });
+      if (options.screenshotPath) await page.screenshot({ path: options.screenshotPath, fullPage: true });
       const title = await page.title();
-      const text = await page.evaluate(() => document.body.innerText.replace(/\s+/g, ' ').trim().slice(0, 5000));
-      return {
-        engineUsed: 'playwright-stealth',
-        url,
-        proxyUsed: activeProxy || 'direct',
-        screenshotSaved: options.screenshotPath || null,
-        title,
-        text
-      };
+      const text = await page.evaluate(() => document.body.innerText.replace(/\s+/g, " ").trim().slice(0, 5000));
+      return { engineUsed: "playwright-stealth", url, title, text };
     } finally {
       await browser.close();
     }

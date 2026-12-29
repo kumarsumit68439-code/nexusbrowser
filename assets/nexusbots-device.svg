@@ -1,0 +1,19 @@
+<svg width="860" height="250" viewBox="0 0 860 250" xmlns="http://w3.org">
+  <rect width="860" height="250" rx="14" fill="#0d1117" stroke="#30363d" stroke-width="2"/>
+  <text x="34" y="54" fill="#3fb950" font-family="monospace" font-size="26" font-weight="bold">🤖 NEXUSBOTS — CROSS-PLATFORM DEVICE &amp; OS CONTROLLER</text>
+  <text x="34" y="80" fill="#8b949e" font-family="monospace" font-size="13">Manages Android (Termux), Linux, Windows &amp; macOS with Real Permission Controls</text>
+
+  <rect x="34" y="102" width="385" height="120" rx="8" fill="#010409" stroke="#30363d"/>
+  <text x="50" y="128" fill="#79c0ff" font-family="monospace" font-size="14" font-weight="bold">Real Hardware &amp; App Actions</text>
+  <text x="50" y="152" fill="#c9d1d9" font-family="monospace" font-size="12">• Launch Apps &amp; External Browsers</text>
+  <text x="50" y="172" fill="#c9d1d9" font-family="monospace" font-size="12">• Full Device Scan (RAM, CPU, Battery, IP)</text>
+  <text x="50" y="192" fill="#c9d1d9" font-family="monospace" font-size="12">• Real Phone Calls (via Termux:API)</text>
+  <text x="50" y="212" fill="#c9d1d9" font-family="monospace" font-size="12">• Live Bash / CLI Command Execution</text>
+
+  <rect x="439" y="102" width="387" height="120" rx="8" fill="#010409" stroke="#30363d"/>
+  <text x="455" y="128" fill="#ffa657" font-family="monospace" font-size="14" font-weight="bold">Mini-Computer File &amp; Security Engine</text>
+  <text x="455" y="152" fill="#c9d1d9" font-family="monospace" font-size="12">• File Ops: Read, Write, Copy, Cut, Delete</text>
+  <text x="455" y="172" fill="#c9d1d9" font-family="monospace" font-size="12">• Toggleable Permissions (permissions.json)</text>
+  <text x="455" y="192" fill="#c9d1d9" font-family="monospace" font-size="12">• Dangerous Command Blocker Guard</text>
+  <text x="455" y="212" fill="#c9d1d9" font-family="monospace" font-size="12">• 1-Command CLI Launcher: nexusbots</text>
+</svg>

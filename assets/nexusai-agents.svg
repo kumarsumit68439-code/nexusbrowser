@@ -1,0 +1,26 @@
+<svg width="860" height="250" viewBox="0 0 860 250" xmlns="http://w3.org">
+  <rect width="860" height="250" rx="14" fill="#0d1117" stroke="#30363d" stroke-width="2"/>
+  <text x="34" y="54" fill="#d2a8ff" font-family="monospace" font-size="26" font-weight="bold">🧠 NEXUSAI-AGENTS — AUTONOMOUS REASONING CORE</text>
+  <text x="34" y="80" fill="#8b949e" font-family="monospace" font-size="13">How It Works: Prompt -&gt; Tool Planning -&gt; Live Execution -&gt; Auto-Fallback -&gt; Final Output</text>
+
+  <rect x="34" y="102" width="250" height="120" rx="8" fill="#161b22" stroke="#1f6feb"/>
+  <text x="48" y="128" fill="#58a6ff" font-family="monospace" font-size="14" font-weight="bold">Universal AI Providers</text>
+  <text x="48" y="150" fill="#c9d1d9" font-family="monospace" font-size="12">• Groq, OpenRouter, Gemini</text>
+  <text x="48" y="170" fill="#c9d1d9" font-family="monospace" font-size="12">• NVIDIA NIM, Kimi, HF</text>
+  <text x="48" y="190" fill="#c9d1d9" font-family="monospace" font-size="12">• Local Ollama / OmniRoute</text>
+  <text x="48" y="210" fill="#7ee787" font-family="monospace" font-size="12">• Any Custom OpenAI URL</text>
+
+  <rect x="304" y="102" width="250" height="120" rx="8" fill="#161b22" stroke="#238636"/>
+  <text x="318" y="128" fill="#7ee787" font-family="monospace" font-size="14" font-weight="bold">Auto-Fallback Protection</text>
+  <text x="318" y="150" fill="#c9d1d9" font-family="monospace" font-size="12">• Multi-Key Backup Pool</text>
+  <text x="318" y="170" fill="#c9d1d9" font-family="monospace" font-size="12">• Zero Rate-Limit Stops</text>
+  <text x="318" y="190" fill="#c9d1d9" font-family="monospace" font-size="12">• Instant Provider Switch</text>
+  <text x="318" y="210" fill="#c9d1d9" font-family="monospace" font-size="12">• CLI + Web UI Live Sync</text>
+
+  <rect x="574" y="102" width="252" height="120" rx="8" fill="#161b22" stroke="#8957e5"/>
+  <text x="588" y="128" fill="#d2a8ff" font-family="monospace" font-size="14" font-weight="bold">14-Step Agentic Loop</text>
+  <text x="588" y="150" fill="#c9d1d9" font-family="monospace" font-size="12">• Self-Correcting Tool Calls</text>
+  <text x="588" y="170" fill="#c9d1d9" font-family="monospace" font-size="12">• Real Data Verification</text>
+  <text x="588" y="190" fill="#c9d1d9" font-family="monospace" font-size="12">• Custom System Prompts</text>
+  <text x="588" y="210" fill="#c9d1d9" font-family="monospace" font-size="12">• JSON-RPC MCP Protocol</text>
+</svg>

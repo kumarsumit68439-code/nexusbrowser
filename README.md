@@ -1,4 +1,4 @@
-# ⚡ NexusBrowser & NexusBots OS v3.3
+# ⚡ NexusBrowser & NexusBots OS v6.0
 
 **License:** MIT | **Platform:** Android (Termux) • Linux • Windows • macOS
 

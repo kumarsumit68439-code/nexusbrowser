@@ -1,0 +1,37 @@
+name: NexusBots OS CI Check
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  verify-modules:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Dependencies
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
+        run: npm install
+
+      - name: Verify All Core Modules Syntax
+        run: |
+          node --check server.js
+          node --check agent.js
+          node --check engine.js
+          node --check minicomputer.js
+          node --check device_controller.js
+          node --check scheduler.js
+          node --check telegram_bot.js
+          node --check mcp.js
+          node --check nexusbots.js
+          echo "✅ All 9 NexusBots OS modules verified successfully!"

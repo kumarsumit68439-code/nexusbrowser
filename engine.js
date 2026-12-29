@@ -118,7 +118,7 @@ export class NexusEngine {
   }
 
   async searchWeb(query) {
-    const searchUrl = `https://duckduckgo.com{encodeURIComponent(query)}`;
+    const searchUrl = `https://duckduckgo.com/html/?q=${encodeURIComponent(query)}`;
     const res = await fetch(searchUrl, { headers: this.getHeaders(searchUrl) });
     const html = await res.text();
     const dom = new JSDOM(html);

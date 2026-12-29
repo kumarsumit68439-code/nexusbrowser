@@ -7,7 +7,7 @@ export class NexusAgent {
   constructor({ apiKey, baseUrl, model, fallbackPool = [] }) {
     this.primary = {
       apiKey: apiKey || 'no-key',
-      baseUrl: (baseUrl || 'https://groq.com').replace(/\/+$/, ''),
+      baseUrl: (baseUrl || 'https://groq.com/openai/v1').replace(/\/+$/, ''),
       model: model || 'llama-3.3-70b-versatile'
     };
     this.fallbackPool = fallbackPool;

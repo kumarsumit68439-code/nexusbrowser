@@ -16,8 +16,9 @@ const tgBot = new NexusTelegramBot();
 const BLOCKED_FILES = new Set(["providers.json", "auth.json", "telegram.json", "tasks.json", ".env", "permissions.json", "memory.json"]);
 
 async function getAuth() {
-  try { return JSON.parse(await fs.readFile('./auth.json', 'utf-8')); }
-  catch { return { password: '' }; }
+  if (process.env.NEXUS_PASSWORD) return { password: process.env.NEXUS_PASSWORD.trim() };
+  try { return JSON.parse(await fs.readFile("./auth.json", "utf-8")); }
+  catch { return { password: "" }; }
 }
 
 // Auth Middleware

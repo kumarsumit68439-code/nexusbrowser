@@ -1,3 +1,6 @@
+import { exec } from 'child_process';
+import { promisify } from 'util';
+const execAsync = promisify(exec);
 import { JSDOM, VirtualConsole } from 'jsdom';
 import * as cheerio from 'cheerio';
 import puppeteer from 'puppeteer-core';
@@ -204,6 +207,28 @@ export class NexusEngine {
     }
   }
 
+  
+  // ENGINE 5: Native Rust/V8 Obscura Engine Bridge
+  async fetchWithObscura(url, options = {}) {
+    try {
+      const flag = options.evalScript ? `--eval "${options.evalScript.replace(/"/g, '\\"')}"` : "--dump text";
+      const { stdout } = await execAsync(`obscura fetch "${url}" ${flag}`, { timeout: 25000 });
+      return {
+        engineUsed: "obscura-native-v8",
+        url,
+        output: stdout.trim().slice(0, 5000)
+      };
+    } catch (err) {
+      // Fallback to Real Chromium if native Obscura binary is not compiled on mobile ARM
+      const fallback = await this.fetchWithChromium(url, options);
+      return {
+        ...fallback,
+        engineUsed: "obscura-bridge->chromium-fallback",
+        note: "Native obscura binary not found in PATH; executed via Real Chromium engine."
+      };
+    }
+  }
+
   // MASTER ROUTER: Supports 'auto', 'cheerio', 'jsdom', 'chromium', 'playwright'
   async fetchPage(url, tabId = this.activeTabId, options = {}) {
     const mode = options.engine || 'auto';
@@ -212,6 +237,7 @@ export class NexusEngine {
     if (mode === 'jsdom') return await this.fetchWithJSDOM(url, tabId, options);
     if (mode === 'chromium') return await this.fetchWithChromium(url, options);
     if (mode === 'playwright') return await this.fetchWithPlaywright(url, options);
+    if (mode === 'obscura') return await this.fetchWithObscura(url, options);
 
     // AUTO-CASCADE MODE: Try JSDOM first -> if blocked or empty SPA, escalate to Chromium
     try {

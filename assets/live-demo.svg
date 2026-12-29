@@ -1,0 +1,37 @@
+<svg width="900" height="390" viewBox="0 0 900 390" xmlns="http://www.w3.org/2000/svg">
+  <rect width="900" height="390" rx="14" fill="#090d16" stroke="#30363d" stroke-width="2"/>
+  <path d="M0 14 Q0 0 14 0 L886 0 Q900 0 900 14 L900 38 L0 38 Z" fill="#161b22"/>
+  <circle cx="22" cy="19" r="6" fill="#ff5f56"/>
+  <circle cx="42" cy="19" r="6" fill="#ffbd2e"/>
+  <circle cx="62" cy="19" r="6" fill="#27c93f"/>
+  <text x="90" y="24" fill="#8b949e" font-family="monospace" font-size="12">LIVE DEMO — NexusBrowser &amp; NexusBots OS v10.0 (Termux / Linux / Windows)</text>
+
+  <!-- Terminal Live Sequence -->
+  <text x="28" y="70" fill="#3fb950" font-family="monospace" font-size="13" font-weight="bold">~/nexusbrowser $ nexusbots</text>
+  <text x="28" y="94" fill="#58a6ff" font-family="monospace" font-size="12">🛡️ Privacy Shield: WebRTC Leak Blocked | Trackers Blocked | JA3 Stealth Ready</text>
+
+  <text x="28" y="124" fill="#f0f6fc" font-family="monospace" font-size="13">NexusBots &gt; Bypass Cloudflare on target, open WhatsApp, &amp; send summary</text>
+
+  <text x="28" y="154" fill="#d2a8ff" font-family="monospace" font-size="12">
+    ⚡ [Step 1] browser_fetch({ engine: "tls-stealth" }) -&gt; 200 OK (Cloudflare Bypassed)
+    <animate attributeName="opacity" values="0.3;1;1" dur="4s" repeatCount="indefinite"/>
+  </text>
+
+  <text x="28" y="180" fill="#79c0ff" font-family="monospace" font-size="12">
+    📱 [Step 2] open_app_or_browser({ target: "whatsapp" }) -&gt; Launched com.whatsapp
+    <animate attributeName="opacity" values="0.2;0.4;1;1" dur="4s" repeatCount="indefinite"/>
+  </text>
+
+  <text x="28" y="206" fill="#34d399" font-family="monospace" font-size="12">
+    💬 [Step 3] send_whatsapp({ to: "9198XXXXXX" }) -&gt; Delivered via Whitelisted Bot
+    <animate attributeName="opacity" values="0.1;0.2;0.5;1" dur="4s" repeatCount="indefinite"/>
+  </text>
+
+  <!-- Bottom Live Metrics Bar -->
+  <rect x="28" y="232" width="844" height="132" rx="8" fill="#0d1117" stroke="#238636"/>
+  <text x="46" y="258" fill="#3fb950" font-family="monospace" font-size="13" font-weight="bold">✅ TASK COMPLETED IN 2.4s — LIVE TELEMETRY</text>
+  <text x="46" y="284" fill="#c9d1d9" font-family="monospace" font-size="12">• Engines Active: Cheerio, JSDOM, Stealth Chromium, Playwright, Obscura, TLS/JA3, CDP, API Sniffer</text>
+  <text x="46" y="306" fill="#c9d1d9" font-family="monospace" font-size="12">• Device Control: WhatsApp, Telegram, Discord, Chrome, Phone Settings, Calls &amp; Hardware Scan</text>
+  <text x="46" y="328" fill="#58a6ff" font-family="monospace" font-size="12">• Token Meter: 380 Used | 1,140 Saved (75% Compression) | Security Audit: 8/8 PASSED</text>
+  <text x="46" y="350" fill="#7ee787" font-family="monospace" font-size="13">NexusBots &gt; █<animate attributeName="opacity" values="1;0;1" dur="1s" repeatCount="indefinite"/></text>
+</svg>

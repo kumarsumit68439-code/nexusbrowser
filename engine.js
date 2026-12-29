@@ -157,7 +157,10 @@ export class NexusEngine {
     try {
       const page = await browser.newPage();
       await page.evaluateOnNewDocument(() => {
-        Object.defineProperty(navigator, 'webdriver', { get: () => false });
+        Object.defineProperty(navigator, "webdriver", { get: () => false });
+        Object.defineProperty(navigator, "languages", { get: () => ["en-US", "en"] });
+        window.RTCPeerConnection = undefined;
+        window.webkitRTCPeerConnection = undefined;
       });
       await page.setUserAgent(this.headerGen.getHeaders()['user-agent']);
       await page.goto(url, { waitUntil: 'networkidle2', timeout: 35000 });

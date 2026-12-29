@@ -1,6 +1,6 @@
 # ⚡ NexusBrowser & NexusBots OS v3.3
 
-![License: MIT](https://shields.io) ![Platform](https://shields.io)
+**License:** MIT | **Platform:** Android (Termux) • Linux • Windows • macOS
 
 ![NexusBrowser Banner](./assets/nexusbrowser-banner.svg)
 

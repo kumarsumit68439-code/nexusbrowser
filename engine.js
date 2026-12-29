@@ -287,6 +287,56 @@ export class NexusEngine {
     }
   }
 
+  
+  // ENGINE 8: Network XHR / Fetch / GraphQL API Interceptor
+  async interceptNetworkAPIs(url, filterKeyword = "") {
+    const execPath = this.findChromiumPath();
+    if (!execPath) throw new Error("Chromium required for Network API Interceptor.");
+
+    const browser = await puppeteer.launch({
+      executablePath: execPath,
+      headless: "new",
+      args: ["--no-sandbox", "--disable-setuid-sandbox"]
+    });
+
+    const capturedAPIs = [];
+    try {
+      const page = await browser.newPage();
+      await page.setRequestInterception(true);
+
+      page.on("request", req => req.continue());
+      page.on("response", async res => {
+        const resUrl = res.url();
+        const type = res.request().resourceType();
+        if (type === "xhr" || type === "fetch" || resUrl.includes("/api/") || resUrl.includes("graphql")) {
+          if (!filterKeyword || resUrl.includes(filterKeyword)) {
+            let bodyPreview = "";
+            try {
+              const txt = await res.text();
+              bodyPreview = txt.slice(0, 600);
+            } catch {}
+            capturedAPIs.push({
+              method: res.request().method(),
+              status: res.status(),
+              url: resUrl,
+              sampleResponse: bodyPreview
+            });
+          }
+        }
+      });
+
+      await page.goto(url, { waitUntil: "networkidle2", timeout: 35000 });
+      return {
+        engineUsed: "8-network-api-interceptor",
+        targetUrl: url,
+        totalAPIsCaptured: capturedAPIs.length,
+        apis: capturedAPIs.slice(0, 15)
+      };
+    } finally {
+      await browser.close();
+    }
+  }
+
   // MASTER OCTA-ENGINE ROUTER ('auto', 'cheerio', 'jsdom', 'chromium', 'playwright', 'obscura', 'tls-stealth', 'cdp-raw')
   async fetchPage(url, tabId = this.activeTabId, options = {}) {
     const mode = options.engine || 'auto';

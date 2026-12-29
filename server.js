@@ -99,6 +99,22 @@ app.get('/api/files/view', async (req, res) => {
   res.json({ name: fileName, content: text.slice(0, 15000) });
 });
 
+
+// Direct Developer REST API: Scrape or Intercept Network APIs without LLM overhead
+app.post("/api/v1/scrape", async (req, res) => {
+  try {
+    const { url, engine = "auto", intercept = false, filter = "", proxy = "" } = req.body;
+    const { NexusEngine } = await import("./engine.js");
+    const browser = new NexusEngine({ proxyUrl: proxy });
+    const data = intercept
+      ? await browser.interceptNetworkAPIs(url, filter)
+      : await browser.fetchPage(url, "api-tab", { engine, proxy });
+    res.json({ status: "ok", data });
+  } catch (e) {
+    res.status(500).json({ status: "error", message: e.message });
+  }
+});
+
 // AI Agent Execution
 app.post('/api/agent', async (req, res) => {
   const { task } = req.body;

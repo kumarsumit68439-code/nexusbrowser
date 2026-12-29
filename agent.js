@@ -1,3 +1,4 @@
+import { NexusDevTools } from './dev_tools.js';
 import fs from 'fs/promises';
 import { NexusEngine } from './engine.js';
 import { MiniComputer } from './minicomputer.js';
@@ -19,6 +20,7 @@ export class NexusAgent {
     this.pc = new MiniComputer();
     this.device = new NexusDeviceController();
     this.memory = new NexusMemory();
+    this.dev = new NexusDevTools();
   }
 
   isLocalEndpoint(url) {
@@ -37,6 +39,52 @@ export class NexusAgent {
 
   getTools() {
     return [
+      {
+        type: "function",
+        function: {
+          name: "intercept_apis",
+          description: "Capture hidden XHR/Fetch/GraphQL background API endpoints and JSON responses from a webpage",
+          parameters: {
+            type: "object",
+            properties: {
+              url: { type: "string" },
+              filterKeyword: { type: "string", description: "Optional URL filter keyword" }
+            },
+            required: ["url"]
+          }
+        }
+      },
+      {
+        type: "function",
+        function: {
+          name: "code_sandbox",
+          description: "Write and execute Python, Node.js, or Bash code in an isolated sandbox and return stdout/stderr",
+          parameters: {
+            type: "object",
+            properties: {
+              language: { type: "string", enum: ["node", "python", "bash"] },
+              code: { type: "string" }
+            },
+            required: ["language", "code"]
+          }
+        }
+      },
+      {
+        type: "function",
+        function: {
+          name: "git_push",
+          description: "Stage, commit, and push code changes to GitHub automatically",
+          parameters: {
+            type: "object",
+            properties: {
+              repoPath: { type: "string", default: "." },
+              message: { type: "string" },
+              branch: { type: "string", default: "main" }
+            },
+            required: ["message"]
+          }
+        }
+      },
       {
         type: 'function',
         function: {
@@ -346,7 +394,14 @@ export class NexusAgent {
 
           let result;
           try {
-            if (call.function.name === 'web_search') {
+            if (call.function.name === "intercept_apis") {
+              if (!perms.allowBrowser) throw new Error("Browser disabled");
+              result = await this.browser.interceptNetworkAPIs(args.url, args.filterKeyword);
+            } else if (call.function.name === "code_sandbox") {
+              result = await this.dev.runCodeSandbox(args);
+            } else if (call.function.name === "git_push") {
+              result = await this.dev.gitAutoPush(args);
+            } else if (call.function.name === 'web_search') {
               if (!perms.allowSearch) throw new Error('Search disabled');
               result = await this.browser.searchWeb(args.query);
             } else if (call.function.name === 'browser_fetch') {

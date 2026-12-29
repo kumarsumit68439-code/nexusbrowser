@@ -6,3 +6,4 @@ tasks.json
 telegram.json
 *.png
 memory.json
+sandbox/

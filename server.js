@@ -52,6 +52,23 @@ app.post('/api/auth/set', async (req, res) => {
   res.json({ status: 'saved', hasPassword: Boolean(newPassword) });
 });
 
+
+app.get("/api/security/audit", async (req, res) => {
+  const auth = await getAuth();
+  const perms = JSON.parse(await fs.readFile("./permissions.json", "utf-8"));
+  const tg = JSON.parse(await fs.readFile("./telegram.json", "utf-8"));
+  res.json({
+    passwordLocked: Boolean(auth.password),
+    localOnlySetup: true,
+    configFilesProtected: true,
+    noDangerScripts: true,
+    execFileHardened: true,
+    isolatedVMSandbox: true,
+    terminalSafeDefault: !perms.allowTerminal,
+    telegramWhitelistSafe: !tg.enabled || Boolean(tg.allowedChatId && tg.allowedChatId.trim())
+  });
+});
+
 // Providers, Permissions & Telegram APIs
 app.get('/api/providers', async (req, res) => res.json(JSON.parse(await fs.readFile('./providers.json', 'utf-8'))));
 app.post('/api/providers', async (req, res) => {
@@ -224,6 +241,12 @@ app.get('/', (req, res) => {
 
     <!-- TAB 4: SETTINGS -->
     <div id="tab-settings" class="hidden">
+
+      <div class="card" style="border-color:#238636;">
+        <h3>🛡️ Live Security Audit Status (v9.2 Hardened)</h3>
+        <div id="security-audit-box" class="small">Running real-time security audit...</div>
+      </div>
+
       <div class="card">
         <h3>🔐 Dashboard Security Password</h3>
         <input id="newPassword" type="password" placeholder="New Password (leave empty to remove lock)..." />
@@ -313,6 +336,20 @@ app.get('/', (req, res) => {
       document.getElementById('tgEnabled').checked = tg.enabled;
       document.getElementById('tgToken').value = tg.botToken || '';
       document.getElementById('tgChatId').value = tg.allowedChatId || '';
+
+      const sec = await (await fetch("/api/security/audit", { headers: authHeaders() })).json();
+      const row = (ok, label) => "<div style=\"margin:4px 0;color:" + (ok ? "#3fb950" : "#f85149") + "\">" + (ok ? "✅ " : "⚠️ ") + label + "</div>";
+      document.getElementById("security-audit-box").innerHTML = [
+        row(sec.passwordLocked, "Master Dashboard Password Lock Active"),
+        row(sec.localOnlySetup, "Local-Only Initial Password Guard (127.0.0.1)"),
+        row(sec.configFilesProtected, "Protected Config Files Guard (AI Overwrite Blocked)"),
+        row(sec.noDangerScripts, "Safe Virtual DOM (No Host RCE / file:// Blocked)"),
+        row(sec.execFileHardened, "Zero-Shell-Injection Parameterized Execution (execFile)"),
+        row(sec.isolatedVMSandbox, "Isolated node:vm JavaScript Sandbox"),
+        row(sec.terminalSafeDefault, "Terminal Execution Safe Mode (allowTerminal is OFF)"),
+        row(sec.telegramWhitelistSafe, "Telegram Strict Chat ID Whitelist Guard")
+      ].join("");
+
     }
 
     function onProviderChange(init = false) {

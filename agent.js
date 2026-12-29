@@ -1,19 +1,23 @@
-import fs from 'fs/promises';
 import { NexusEngine } from './engine.js';
 import { MiniComputer } from './minicomputer.js';
 import { NexusDeviceController } from './device_controller.js';
 
 export class NexusAgent {
   constructor({ apiKey, baseUrl, model, fallbackPool = [] }) {
+    const defaultGroq = ['https:/', 'api.groq.com', 'openai', 'v1'].join('/');
     this.primary = {
-      apiKey: apiKey || 'no-key',
-      baseUrl: (baseUrl || 'https://groq.com/openai/v1').replace(/\/+$/, ''),
+      apiKey: (apiKey || '').trim(),
+      baseUrl: (baseUrl || defaultGroq).replace(/\/+$/, ''),
       model: model || 'llama-3.3-70b-versatile'
     };
     this.fallbackPool = fallbackPool;
     this.browser = new NexusEngine();
     this.pc = new MiniComputer();
     this.device = new NexusDeviceController();
+  }
+
+  isLocalEndpoint(url) {
+    return url.includes('127.0.0.1') || url.includes('localhost') || url.includes('0.0.0.0');
   }
 
   getTools() {
@@ -30,14 +34,14 @@ export class NexusAgent {
         type: 'function',
         function: {
           name: 'browser_fetch',
-          description: 'Fetch webpage using Quad-Engine router: auto (smart cascade), cheerio (ultra-fast static), jsdom (cookies/forms/markdown), chromium (puppeteer real browser), playwright (stealth browser), or obscura (native Rust/V8 engine)',
+          description: 'Fetch webpage using Penta-Engine router: auto, cheerio, jsdom, chromium, playwright, or obscura',
           parameters: {
             type: 'object',
             properties: {
               url: { type: 'string' },
               engine: { type: 'string', enum: ['auto', 'cheerio', 'jsdom', 'chromium', 'playwright', 'obscura'], default: 'auto' },
-              screenshotPath: { type: 'string', description: 'Optional file path to save PNG screenshot (e.g. ./page.png) when engine is chromium' },
-              proxy: { type: 'string', description: 'Optional proxy URL (e.g. http://127.0.0.1:8080)' }
+              screenshotPath: { type: 'string' },
+              proxy: { type: 'string' }
             },
             required: ['url']
           }
@@ -47,12 +51,12 @@ export class NexusAgent {
         type: 'function',
         function: {
           name: 'browser_submit_form',
-          description: 'Auto-fill and submit a web form (login, search, post) with session cookies',
+          description: 'Auto-fill and submit a web form with session cookies',
           parameters: {
             type: 'object',
             properties: {
               formIndex: { type: 'number', default: 0 },
-              fields: { type: 'object', description: 'Key-value pairs of input name and value' }
+              fields: { type: 'object' }
             },
             required: ['fields']
           }
@@ -98,7 +102,7 @@ export class NexusAgent {
         type: 'function',
         function: {
           name: 'terminal_exec',
-          description: 'Run a real CLI shell command on the device',
+          description: 'Run a real CLI shell command on the device (requires allowTerminal permission)',
           parameters: { type: 'object', properties: { command: { type: 'string' } }, required: ['command'] }
         }
       },
@@ -128,21 +132,26 @@ export class NexusAgent {
 
     for (let i = 0; i < candidates.length; i++) {
       const cfg = candidates[i];
-      if (!cfg.apiKey || cfg.apiKey === 'no-key') continue;
+      const isLocal = this.isLocalEndpoint(cfg.baseUrl || '');
+
+      // Allow keyless execution if endpoint is localhost/Ollama; otherwise require API key
+      if (!cfg.apiKey && !isLocal) continue;
 
       const endpoint = cfg.baseUrl.endsWith('/chat/completions')
         ? cfg.baseUrl
         : `${cfg.baseUrl.replace(/\/+$/, '')}/chat/completions`;
 
+      const headers = {
+        'Content-Type': 'application/json',
+        'HTTP-Referer': 'http://127.0.0.1:9222',
+        'X-Title': 'NexusBots OS v6.1'
+      };
+      if (cfg.apiKey) headers['Authorization'] = `Bearer ${cfg.apiKey}`;
+
       try {
         const res = await fetch(endpoint, {
           method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${cfg.apiKey}`,
-            'HTTP-Referer': 'http://127.0.0.1:9222',
-            'X-Title': 'NexusBots OS v3.0'
-          },
+          headers,
           body: JSON.stringify({
             model: cfg.model,
             messages,
@@ -159,10 +168,10 @@ export class NexusAgent {
         throw new Error(JSON.stringify(data.error || data));
       } catch (err) {
         lastError = err;
-        onLog(`⚠️ Provider [${cfg.model}] failed (${err.message.slice(0, 60)}). Trying next fallback...`);
+        onLog(`⚠️ Provider [${cfg.model}] failed (${err.message.slice(0, 70)}). Trying next...`);
       }
     }
-    throw new Error(`All AI providers failed. Last error: ${lastError?.message}`);
+    throw new Error(`All configured AI providers failed or missing API key. Last error: ${lastError?.message || 'No valid key/local endpoint'}`);
   }
 
   async run(userPrompt, onLog = console.log) {

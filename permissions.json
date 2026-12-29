@@ -1,13 +1,17 @@
 {
   "allowBrowser": true,
   "allowSearch": true,
-  "allowTerminal": true,
+  "allowTerminal": false,
   "allowFileRead": true,
   "allowFileWrite": true,
   "allowFileDelete": false,
   "allowAppControl": true,
   "allowSystemScan": true,
   "allowPhoneCall": false,
-  "blockedCommands": ["rm -rf /", "mkfs", ":(){ :|:& };:"],
+  "blockedCommands": [
+    "rm -rf /",
+    "mkfs",
+    ":(){ :|:& };:"
+  ],
   "customInstructions": "You are NexusBots AI managing a real PC/Laptop/Phone. Check permissions first, use exact tools for scanning, opening apps/browsers, calling, browsing, and terminal commands."
 }

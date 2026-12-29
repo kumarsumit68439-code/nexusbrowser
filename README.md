@@ -29,7 +29,7 @@
 - **Live Sync:** Dashboard aur CLI (`nexusbots`) ek hi provider aur fallback configuration share karte hain.
 
 ## 🚀 Quick Installation
-1. `git clone https://github.com && cd nexusbrowser`
+1. `git clone https://github.com/kumarsumit68439-code/nexusbrowser.git && cd nexusbrowser`
 2. `npm install && npm link`
 3. **CLI Agent:** `nexusbots`
 4. **Localhost Dashboard:** `node server.js` (`http://127.0.0.1:9222`)

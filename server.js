@@ -11,6 +11,7 @@ app.use(express.json());
 
 const scheduler = new NexusScheduler();
 const tgBot = new NexusTelegramBot();
+const BLOCKED_FILES = new Set(["providers.json", "auth.json", "telegram.json", "tasks.json", ".env", "permissions.json"]);
 
 async function getAuth() {
   try { return JSON.parse(await fs.readFile('./auth.json', 'utf-8')); }
@@ -21,6 +22,7 @@ async function getAuth() {
 app.use('/api', async (req, res, next) => {
   if (req.path === '/auth/status' || req.path === '/auth/login') return next();
   const auth = await getAuth();
+  if (!auth.password && req.path !== '/auth/set') return res.status(403).json({ error: 'Setup Required: Set master password first' });
   if (!auth.password) return next();
   const provided = req.headers['x-nexus-pass'] || req.query.pass || '';
   if (provided !== auth.password) return res.status(401).json({ error: 'Unauthorized' });
@@ -76,12 +78,13 @@ app.post('/api/tasks', async (req, res) => {
 // File & Screenshot Explorer APIs
 app.get('/api/files', async (req, res) => {
   const entries = await fs.readdir('.', { withFileTypes: true });
-  const files = entries.filter(e => e.isFile() && !e.name.startsWith('.')).map(e => e.name);
+  const files = entries.filter(e => e.isFile() && !e.name.startsWith('.') && !BLOCKED_FILES.has(e.name)).map(e => e.name);
   res.json({ files });
 });
 
 app.get('/api/files/view', async (req, res) => {
   const fileName = path.basename(req.query.name || '');
+  if (!fileName || fileName.startsWith('.') || BLOCKED_FILES.has(fileName)) return res.status(403).json({ error: 'Access Denied: Protected config file' });
   const filePath = path.resolve('.', fileName);
   if (fileName.endsWith('.png') || fileName.endsWith('.jpg')) {
     return res.sendFile(filePath);
@@ -97,7 +100,7 @@ app.post('/api/agent', async (req, res) => {
   try {
     const provData = JSON.parse(await fs.readFile('./providers.json', 'utf-8'));
     const preset = provData.presets[provData.activeProvider] || {};
-    const activeFallbacks = (provData.fallbackPool || []).filter(f => f.apiKey && f.apiKey.trim() !== '');
+    const activeFallbacks = (provData.fallbackPool || []).filter(f => (f.apiKey && f.apiKey.trim() !== '') || (f.baseUrl && (f.baseUrl.includes('127.0.0.1') || f.baseUrl.includes('localhost'))));
 
     const agent = new NexusAgent({
       apiKey: provData.apiKey || process.env.NEXUS_API_KEY,
@@ -234,7 +237,7 @@ app.get('/', (req, res) => {
 
     async function checkLock() {
       const st = await (await fetch('/api/auth/status')).json();
-      if (!st.hasPassword) { document.getElementById('main-app').classList.remove('hidden'); initData(); return; }
+      if (!st.hasPassword) { document.getElementById('lock-screen').classList.remove('hidden'); document.querySelector('#lock-screen h2').textContent = '🔐 First-Time Setup: Create Password'; document.querySelector('#lock-screen button').textContent = '✅ Set Master Password'; document.querySelector('#lock-screen button').onclick = async () => { const p = document.getElementById('loginPass').value.trim(); if (!p) return alert('Password cannot be empty!'); await fetch('/api/auth/set', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ newPassword: p }) }); sessionPass = p; localStorage.setItem('nexus_pass', p); location.reload(); }; return; }
       const test = await fetch('/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: sessionPass }) });
       if (test.ok) { document.getElementById('main-app').classList.remove('hidden'); initData(); }
       else { document.getElementById('lock-screen').classList.remove('hidden'); }

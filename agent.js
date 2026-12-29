@@ -30,12 +30,12 @@ export class NexusAgent {
         type: 'function',
         function: {
           name: 'browser_fetch',
-          description: 'Fetch webpage using dual engine: "light" (fast VDOM/Markdown/cookies) or "chromium" (real browser for heavy JS SPAs, screenshots, proxy)',
+          description: 'Fetch webpage using Quad-Engine router: auto (smart cascade), cheerio (ultra-fast static), jsdom (cookies/forms/markdown), chromium (puppeteer real browser), or playwright (stealth browser)',
           parameters: {
             type: 'object',
             properties: {
               url: { type: 'string' },
-              engine: { type: 'string', enum: ['light', 'chromium'], default: 'light' },
+              engine: { type: 'string', enum: ['auto', 'cheerio', 'jsdom', 'chromium', 'playwright'], default: 'auto' },
               screenshotPath: { type: 'string', description: 'Optional file path to save PNG screenshot (e.g. ./page.png) when engine is chromium' },
               proxy: { type: 'string', description: 'Optional proxy URL (e.g. http://127.0.0.1:8080)' }
             },

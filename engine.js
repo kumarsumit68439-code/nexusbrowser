@@ -1,5 +1,7 @@
 import { JSDOM, VirtualConsole } from 'jsdom';
+import * as cheerio from 'cheerio';
 import puppeteer from 'puppeteer-core';
+import { chromium as pwChromium } from 'playwright-core';
 import fs from 'fs';
 
 export class NexusEngine {
@@ -61,12 +63,33 @@ export class NexusEngine {
     return md.join('\n').slice(0, 5000);
   }
 
-  // ENGINE 1: Fast Lightweight Virtual DOM Engine
-  async fetchPage(url, tabId = this.activeTabId, options = {}) {
-    if (options.engine === 'chromium') {
-      return await this.fetchWithChromium(url, options);
-    }
+  // ENGINE 1: Ultra-Fast Cheerio Static Engine
+  async fetchWithCheerio(url) {
+    const res = await fetch(url, { headers: this.getHeaders(url) });
+    this.saveCookies(url, res);
+    const html = await res.text();
+    const $ = cheerio.load(html);
+    $('script, style, noscript').remove();
 
+    const links = [];
+    $('a').each((_, el) => {
+      const href = $(el).attr('href');
+      const text = $(el).text().trim();
+      if (text && href && href.startsWith('http')) links.push({ text, href });
+    });
+
+    return {
+      engineUsed: 'cheerio-fast',
+      url,
+      status: res.status,
+      title: $('title').text().trim(),
+      text: $('body').text().replace(/\s+/g, ' ').trim().slice(0, 5000),
+      links: links.slice(0, 20)
+    };
+  }
+
+  // ENGINE 2: JSDOM Virtual DOM + Cookie & Form Engine
+  async fetchWithJSDOM(url, tabId = this.activeTabId, options = {}) {
     const res = await fetch(url, {
       method: options.method || 'GET',
       headers: { ...this.getHeaders(url), ...(options.headers || {}) },
@@ -85,7 +108,7 @@ export class NexusEngine {
 
     const doc = dom.window.document;
     return {
-      engineUsed: 'light-vdom',
+      engineUsed: 'jsdom-vdom',
       tabId,
       url,
       status: res.status,
@@ -107,37 +130,23 @@ export class NexusEngine {
     };
   }
 
-  // ENGINE 2: Real Chromium Headless Engine (SPAs, Screenshots, Proxy)
+  // ENGINE 3: Real Chromium (Puppeteer-Core)
   async fetchWithChromium(url, options = {}) {
     const execPath = this.findChromiumPath();
-    if (!execPath) {
-      throw new Error('Chromium binary not found! Install via: pkg install chromium');
-    }
+    if (!execPath) throw new Error('Chromium not found! Run: pkg install chromium');
 
     const args = ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage'];
     const activeProxy = options.proxy || this.proxyUrl;
     if (activeProxy) args.push(`--proxy-server=${activeProxy}`);
 
-    const browser = await puppeteer.launch({
-      executablePath: execPath,
-      headless: 'new',
-      args
-    });
-
+    const browser = await puppeteer.launch({ executablePath: execPath, headless: 'new', args });
     try {
       const page = await browser.newPage();
       await page.setUserAgent('Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36');
       await page.goto(url, { waitUntil: 'networkidle2', timeout: 35000 });
 
-      if (options.evalScript) {
-        const evalOut = await page.evaluate(options.evalScript);
-        return { engineUsed: 'real-chromium', url, evalResult: evalOut };
-      }
-
-      let screenshotSaved = null;
       if (options.screenshotPath) {
         await page.screenshot({ path: options.screenshotPath, fullPage: true });
-        screenshotSaved = options.screenshotPath;
       }
 
       const data = await page.evaluate(() => ({
@@ -150,14 +159,69 @@ export class NexusEngine {
       }));
 
       return {
-        engineUsed: 'real-chromium',
+        engineUsed: 'puppeteer-chromium',
         url,
         proxyUsed: activeProxy || 'direct',
-        screenshotSaved,
+        screenshotSaved: options.screenshotPath || null,
         ...data
       };
     } finally {
       await browser.close();
+    }
+  }
+
+  // ENGINE 4: Playwright Stealth Engine
+  async fetchWithPlaywright(url, options = {}) {
+    const execPath = this.findChromiumPath();
+    if (!execPath) throw new Error('Chromium binary required for Playwright on Termux.');
+
+    const activeProxy = options.proxy || this.proxyUrl;
+    const browser = await pwChromium.launch({
+      executablePath: execPath,
+      headless: true,
+      args: ['--no-sandbox', '--disable-setuid-sandbox'],
+      ...(activeProxy ? { proxy: { server: activeProxy } } : {})
+    });
+
+    try {
+      const page = await browser.newPage();
+      await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 35000 });
+      if (options.screenshotPath) {
+        await page.screenshot({ path: options.screenshotPath, fullPage: true });
+      }
+      const title = await page.title();
+      const text = await page.evaluate(() => document.body.innerText.replace(/\s+/g, ' ').trim().slice(0, 5000));
+      return {
+        engineUsed: 'playwright-stealth',
+        url,
+        proxyUsed: activeProxy || 'direct',
+        screenshotSaved: options.screenshotPath || null,
+        title,
+        text
+      };
+    } finally {
+      await browser.close();
+    }
+  }
+
+  // MASTER ROUTER: Supports 'auto', 'cheerio', 'jsdom', 'chromium', 'playwright'
+  async fetchPage(url, tabId = this.activeTabId, options = {}) {
+    const mode = options.engine || 'auto';
+
+    if (mode === 'cheerio') return await this.fetchWithCheerio(url);
+    if (mode === 'jsdom') return await this.fetchWithJSDOM(url, tabId, options);
+    if (mode === 'chromium') return await this.fetchWithChromium(url, options);
+    if (mode === 'playwright') return await this.fetchWithPlaywright(url, options);
+
+    // AUTO-CASCADE MODE: Try JSDOM first -> if blocked or empty SPA, escalate to Chromium
+    try {
+      const res = await this.fetchWithJSDOM(url, tabId, options);
+      if (res.status === 403 || res.status === 503 || (res.markdown && res.markdown.length < 120)) {
+        return await this.fetchWithChromium(url, options);
+      }
+      return res;
+    } catch {
+      return await this.fetchWithChromium(url, options);
     }
   }
 
@@ -180,9 +244,9 @@ export class NexusEngine {
     const method = (form.method || 'POST').toUpperCase();
 
     if (method === 'GET') {
-      return await this.fetchPage(`${actionUrl}?${formData.toString()}`, tabId);
+      return await this.fetchWithJSDOM(`${actionUrl}?${formData.toString()}`, tabId);
     } else {
-      return await this.fetchPage(actionUrl, tabId, {
+      return await this.fetchWithJSDOM(actionUrl, tabId, {
         method: 'POST',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
         body: formData.toString()

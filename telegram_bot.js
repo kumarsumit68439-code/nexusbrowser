@@ -22,7 +22,7 @@ export class NexusTelegramBot {
           continue;
         }
 
-        const api = `https://telegram.org{cfg.botToken}`;
+        const api = `https://api.telegram.org/bot${cfg.botToken}`;
         const res = await fetch(`${api}/getUpdates?offset=${this.offset + 1}&timeout=20`);
         const data = await res.json();
 

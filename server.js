@@ -11,7 +11,7 @@ app.use(express.json());
 
 const scheduler = new NexusScheduler();
 const tgBot = new NexusTelegramBot();
-const BLOCKED_FILES = new Set(["providers.json", "auth.json", "telegram.json", "tasks.json", ".env", "permissions.json"]);
+const BLOCKED_FILES = new Set(["providers.json", "auth.json", "telegram.json", "tasks.json", ".env", "permissions.json", "memory.json"]);
 
 async function getAuth() {
   try { return JSON.parse(await fs.readFile('./auth.json', 'utf-8')); }
@@ -63,6 +63,12 @@ app.get('/api/telegram', async (req, res) => res.json(JSON.parse(await fs.readFi
 app.post('/api/telegram', async (req, res) => {
   await fs.writeFile('./telegram.json', JSON.stringify(req.body, null, 2));
   res.json({ status: 'saved' });
+});
+
+
+app.get("/api/memory", async (req, res) => {
+  try { res.json({ memories: JSON.parse(await fs.readFile("./memory.json", "utf-8")) }); }
+  catch { res.json({ memories: [] }); }
 });
 
 // Scheduler APIs

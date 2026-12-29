@@ -1,8 +1,10 @@
+import fs from 'fs/promises';
 import { NexusEngine } from './engine.js';
 import { MiniComputer } from './minicomputer.js';
 import { NexusDeviceController } from './device_controller.js';
+import { NexusMemory } from './memory.js';
 
-const cooldownMap = new Map(); // Track rate-limited keys temporarily
+const cooldownMap = new Map();
 
 export class NexusAgent {
   constructor({ apiKey, baseUrl, model, fallbackPool = [] }) {
@@ -16,17 +18,17 @@ export class NexusAgent {
     this.browser = new NexusEngine();
     this.pc = new MiniComputer();
     this.device = new NexusDeviceController();
+    this.memory = new NexusMemory();
   }
 
   isLocalEndpoint(url) {
     return url.includes('127.0.0.1') || url.includes('localhost') || url.includes('0.0.0.0');
   }
 
-  // Compress older tool messages so token consumption stays ultra-low across 14 steps
   compactMessages(messages) {
     if (messages.length <= 6) return messages;
     return messages.map((m, idx) => {
-      if (idx > 1 && idx < messages.length - 3 && m.role === 'tool' && m.content.length > 350) {
+      if (idx > 1 && idx < messages.length - 3 && m.role === 'tool' && typeof m.content === 'string' && m.content.length > 350) {
         return { ...m, content: m.content.slice(0, 350) + '...[trimmed]' };
       }
       return m;
@@ -58,6 +60,57 @@ export class NexusAgent {
             },
             required: ['url']
           }
+        }
+      },
+      {
+        type: 'function',
+        function: {
+          name: 'vision_analyze',
+          description: 'Take a screenshot of a URL or read an existing PNG image and visually analyze UI/text/charts using Vision AI',
+          parameters: {
+            type: 'object',
+            properties: {
+              url: { type: 'string', description: 'Optional URL to capture screenshot first' },
+              imagePath: { type: 'string', default: './vision_capture.png' },
+              question: { type: 'string', default: 'Describe everything visible on this screen in detail.' }
+            },
+            required: ['question']
+          }
+        }
+      },
+      {
+        type: 'function',
+        function: {
+          name: 'swarm_execute',
+          description: 'Run Multi-Agent Swarm (Parallel Researchers + Synthesizer) for complex multi-step tasks',
+          parameters: {
+            type: 'object',
+            properties: {
+              goal: { type: 'string' },
+              subTasks: { type: 'array', items: { type: 'string' }, description: '2 to 4 parallel sub-tasks for worker agents' }
+            },
+            required: ['goal', 'subTasks']
+          }
+        }
+      },
+      {
+        type: 'function',
+        function: {
+          name: 'memory_store',
+          description: 'Save important facts, preferences, or research into persistent long-term memory',
+          parameters: {
+            type: 'object',
+            properties: { topic: { type: 'string' }, fact: { type: 'string' } },
+            required: ['topic', 'fact']
+          }
+        }
+      },
+      {
+        type: 'function',
+        function: {
+          name: 'memory_recall',
+          description: 'Search long-term memory for past saved facts',
+          parameters: { type: 'object', properties: { query: { type: 'string' } }, required: ['query'] }
         }
       },
       {
@@ -136,20 +189,17 @@ export class NexusAgent {
     ];
   }
 
-  async callLLMWithFallback(messages, onLog, stats) {
-    const now = Date.now();
-    const candidates = [this.primary, ...this.fallbackPool];
-    let lastError = null;
-    const optimizedMessages = this.compactMessages(messages);
+  async analyzeScreenshotWithVision({ url, imagePath = './vision_capture.png', question }) {
+    if (url) {
+      await this.browser.fetchWithChromium(url, { screenshotPath: imagePath });
+    }
+    const imgBuf = await fs.readFile(imagePath);
+    const base64Img = imgBuf.toString('base64');
 
-    for (let i = 0; i < candidates.length; i++) {
-      const cfg = candidates[i];
+    const candidates = [this.primary, ...this.fallbackPool];
+    for (const cfg of candidates) {
       const isLocal = this.isLocalEndpoint(cfg.baseUrl || '');
       if (!cfg.apiKey && !isLocal) continue;
-
-      const keySig = `${cfg.baseUrl}:${cfg.apiKey?.slice(-6) || 'local'}`;
-      const coolUntil = cooldownMap.get(keySig) || 0;
-      if (now < coolUntil) continue; // Skip rate-limited key until cooldown expires
 
       const endpoint = cfg.baseUrl.endsWith('/chat/completions')
         ? cfg.baseUrl
@@ -164,11 +214,87 @@ export class NexusAgent {
           headers,
           body: JSON.stringify({
             model: cfg.model,
-            messages: optimizedMessages,
-            tools: this.getTools(),
-            tool_choice: 'auto',
-            max_tokens: 1024
+            messages: [
+              {
+                role: 'user',
+                content: [
+                  { type: 'text', text: question },
+                  { type: 'image_url', image_url: { url: `data:image/png;base64,${base64Img}` } }
+                ]
+              }
+            ],
+            max_tokens: 800
           })
+        });
+        const data = await res.json();
+        if (data.choices && data.choices[0]) {
+          return {
+            status: 'vision_ok',
+            modelUsed: cfg.model,
+            imagePath,
+            analysis: data.choices[0].message.content
+          };
+        }
+      } catch {
+        // Try next provider in pool if primary doesn't support vision
+      }
+    }
+    return { status: 'screenshot_saved_only', imagePath, note: 'Screenshot saved, configure a Vision model (e.g. gemini-2.5-flash) for image reading.' };
+  }
+
+  async runSwarm({ goal, subTasks }, onLog) {
+    onLog(`🐝 [Swarm Mode] Launching ${subTasks.length} parallel worker agents for: "${goal}"`);
+    const workerResults = await Promise.all(
+      subTasks.slice(0, 4).map(async (sub, idx) => {
+        const worker = new NexusAgent({
+          apiKey: this.primary.apiKey,
+          baseUrl: this.primary.baseUrl,
+          model: this.primary.model,
+          fallbackPool: this.fallbackPool
+        });
+        const res = await worker.run(`Worker #${idx + 1} Sub-Task: ${sub}. Return concise factual findings.`, () => {});
+        return { worker: idx + 1, subTask: sub, output: res };
+      })
+    );
+    return { swarmStatus: 'completed', goal, workerResults };
+  }
+
+  async callLLMWithFallback(messages, onLog, stats, useTools = true) {
+    const now = Date.now();
+    const candidates = [this.primary, ...this.fallbackPool];
+    let lastError = null;
+    const optimizedMessages = this.compactMessages(messages);
+
+    for (let i = 0; i < candidates.length; i++) {
+      const cfg = candidates[i];
+      const isLocal = this.isLocalEndpoint(cfg.baseUrl || '');
+      if (!cfg.apiKey && !isLocal) continue;
+
+      const keySig = `${cfg.baseUrl}:${cfg.apiKey?.slice(-6) || 'local'}`;
+      if (now < (cooldownMap.get(keySig) || 0)) continue;
+
+      const endpoint = cfg.baseUrl.endsWith('/chat/completions')
+        ? cfg.baseUrl
+        : `${cfg.baseUrl.replace(/\/+$/, '')}/chat/completions`;
+
+      const headers = { 'Content-Type': 'application/json' };
+      if (cfg.apiKey) headers['Authorization'] = `Bearer ${cfg.apiKey}`;
+
+      const payload = {
+        model: cfg.model,
+        messages: optimizedMessages,
+        max_tokens: 1024
+      };
+      if (useTools) {
+        payload.tools = this.getTools();
+        payload.tool_choice = 'auto';
+      }
+
+      try {
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers,
+          body: JSON.stringify(payload)
         });
 
         const data = await res.json();
@@ -177,38 +303,40 @@ export class NexusAgent {
           const optLen = JSON.stringify(optimizedMessages).length;
           stats.savedTokens += Math.max(0, Math.round((rawLen - optLen) / 4));
           stats.promptTokens += data.usage?.prompt_tokens || Math.round(optLen / 4);
-          stats.completionTokens += data.usage?.completion_tokens || Math.round((data.choices[0].message.content || "").length / 4);
+          stats.completionTokens += data.usage?.completion_tokens || Math.round((data.choices[0].message.content || '').length / 4);
+
           if (i > 0) onLog(`🔄 Switched to Pool #${i + 1}: ${cfg.model}`);
           return data.choices[0].message;
         }
         throw new Error(JSON.stringify(data.error || data));
       } catch (err) {
         lastError = err;
-        // Put rate-limited (429) or quota-exceeded keys in 60s cooldown
         if (err.message.includes('429') || err.message.toLowerCase().includes('rate') || err.message.toLowerCase().includes('quota')) {
           cooldownMap.set(keySig, Date.now() + 60000);
         }
         onLog(`⚠️ [${cfg.model}] skipped (${err.message.slice(0, 55)}). Rotating...`);
       }
     }
-    throw new Error(`All providers busy/failed. Last: ${lastError?.message || 'Add more fallback keys'}`);
+    throw new Error(`All providers busy/failed. Last: ${lastError?.message || 'Add fallback keys'}`);
   }
 
   async run(userPrompt, onLog = console.log, statsOut = null) {
     const stats = { promptTokens: 0, completionTokens: 0, savedTokens: 0 };
     const perms = await this.pc.getPermissions();
     const enabledTools = Object.entries(perms).filter(([k, v]) => v === true).map(([k]) => k).join(',');
+    const recalled = await this.memory.recall(userPrompt, 4);
+    const memBlock = recalled.length ? `\nRelevant Long-Term Memory:\n${recalled.join('\n')}` : '';
 
     const messages = [
       {
         role: 'system',
-        content: `${perms.customInstructions} OS:${this.device.platform}. Enabled:[${enabledTools}]. Be concise.`
+        content: `${perms.customInstructions} OS:${this.device.platform}. Enabled:[${enabledTools}]. Use memory_store to remember important facts, vision_analyze to inspect screenshots, and swarm_execute for parallel research.${memBlock}`
       },
       { role: 'user', content: userPrompt }
     ];
 
     for (let step = 1; step <= 14; step++) {
-      const msg = await this.callLLMWithFallback(messages, onLog, stats);
+      const msg = await this.callLLMWithFallback(messages, onLog, stats, true);
       messages.push(msg);
 
       if (msg.tool_calls && msg.tool_calls.length > 0) {
@@ -224,6 +352,15 @@ export class NexusAgent {
             } else if (call.function.name === 'browser_fetch') {
               if (!perms.allowBrowser) throw new Error('Browser disabled');
               result = await this.browser.fetchPage(args.url, 'tab-1', args);
+            } else if (call.function.name === 'vision_analyze') {
+              if (!perms.allowBrowser) throw new Error('Browser disabled');
+              result = await this.analyzeScreenshotWithVision(args);
+            } else if (call.function.name === 'swarm_execute') {
+              result = await this.runSwarm(args, onLog);
+            } else if (call.function.name === 'memory_store') {
+              result = await this.memory.saveFact(args);
+            } else if (call.function.name === 'memory_recall') {
+              result = { memories: await this.memory.recall(args.query, 6) };
             } else if (call.function.name === 'browser_submit_form') {
               if (!perms.allowBrowser) throw new Error('Browser disabled');
               result = await this.browser.submitForm(args);

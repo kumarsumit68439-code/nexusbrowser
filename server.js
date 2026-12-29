@@ -1,3 +1,4 @@
+import { NexusDiscordBot } from './discord_bot.js';
 import { getWhatsAppConfig, saveWhatsAppConfig, sendWhatsAppMessage } from "./whatsapp_bot.js";
 import { getDiscordConfig, saveDiscordConfig, sendDiscordAlert } from "./discord_bot.js";
 import 'dotenv/config';
@@ -70,6 +71,13 @@ app.get("/api/security/audit", async (req, res) => {
     terminalSafeDefault: !perms.allowTerminal,
     telegramWhitelistSafe: !tg.enabled || Boolean(tg.allowedChatId && tg.allowedChatId.trim())
   });
+});
+
+
+app.get("/api/discord", async (req, res) => res.json(await dcBot.getConfig()));
+app.post("/api/discord", async (req, res) => {
+  await fs.writeFile("./discord.json", JSON.stringify(req.body, null, 2));
+  res.json({ status: "saved" });
 });
 
 // Providers, Permissions & Telegram APIs
@@ -257,6 +265,17 @@ app.get('/', (req, res) => {
       </div>
 
       <div class="card">
+        
+      
+        <h3>🎮 Discord Bot Bridge (Secured Whitelist)</h3>
+        <span class="small">DM ya server me <code>!nexus &lt;task&gt;</code> likh kar control karein (Enable Message Content Intent in Discord Dev Portal):</span>
+        <label><input type="checkbox" id="dcEnabled"> Enable Discord Bot</label>
+        <input id="dcToken" type="password" placeholder="Discord Bot Token" />
+        <input id="dcUserId" placeholder="Allowed Owner Discord User ID (e.g. 123456789012345678)" />
+        <button class="sec" onclick="saveDiscord()">💾 Save Discord Bot</button>
+      
+      </div>
+      <div class="card">
         <h3>✈️ Telegram Remote Bot Bridge</h3>
         <span class="small">Apne phone/PC ko Telegram chat se remotely control karein:</span>
         <label><input type="checkbox" id="tgEnabled"> Enable Telegram Bot</label>
@@ -340,6 +359,12 @@ app.get('/', (req, res) => {
       document.getElementById('tgToken').value = tg.botToken || '';
       document.getElementById('tgChatId').value = tg.allowedChatId || '';
 
+      const dc = await (await fetch("/api/discord", { headers: authHeaders() })).json();
+      document.getElementById("dcEnabled").checked = Boolean(dc.enabled);
+      document.getElementById("dcToken").value = dc.botToken || "";
+      document.getElementById("dcUserId").value = dc.allowedUserId || "";
+
+
       const sec = await (await fetch("/api/security/audit", { headers: authHeaders() })).json();
       const row = (ok, label) => "<div style=\"margin:4px 0;color:" + (ok ? "#3fb950" : "#f85149") + "\">" + (ok ? "✅ " : "⚠️ ") + label + "</div>";
       document.getElementById("security-audit-box").innerHTML = [
@@ -387,6 +412,17 @@ app.get('/', (req, res) => {
       provConfig.fallbackPool = Array.from(urls).map((u, i) => ({ baseUrl: u.value.trim(), model: mods[i].value.trim(), apiKey: keys[i].value.trim() }));
       await fetch('/api/providers', { method: 'POST', headers: authHeaders(), body: JSON.stringify(provConfig) });
       alert('✅ AI Settings Saved!');
+    }
+
+    
+    async function saveDiscord() {
+      const body = {
+        enabled: document.getElementById("dcEnabled").checked,
+        botToken: document.getElementById("dcToken").value.trim(),
+        allowedUserId: document.getElementById("dcUserId").value.trim()
+      };
+      await fetch("/api/discord", { method: "POST", headers: authHeaders(), body: JSON.stringify(body) });
+      alert("✅ Discord Bot Config Saved!");
     }
 
     async function saveTelegram() {
@@ -510,5 +546,6 @@ app.post("/api/discord/send", async (req, res) => {
 app.listen(PORT, host, async () => {
   await scheduler.reload();
   tgBot.start();
+  dcBot.start();
   console.log('🚀 NexusBots OS v6.0 (Penta-Engine + Scheduler + Telegram + Dashboard) live at: http://' + host + ':' + PORT);
 });

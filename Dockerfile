@@ -20,7 +20,7 @@ COPY . .
 
 RUN echo '{"password":""}' > auth.json && \
     echo '[]' > tasks.json && \
-    echo '{"enabled":false,"botToken":"","allowedChatId":""}' > telegram.json && \
+    echo '{"enabled":false,"botToken":"","allowedChatId":""}' > telegram.json && echo '{"enabled":false,"botToken":"","allowedUserId":""}' > discord.json && \
     echo '{"enabled":false,"apiUrl":"https://facebook.com","phoneNumberId":"","accessToken":"","verifyToken":"nexus_wa_verify_2026","allowedPhoneNumber":""}' > whatsapp.json
 
 EXPOSE 9222

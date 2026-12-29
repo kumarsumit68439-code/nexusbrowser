@@ -1,4 +1,4 @@
-import { exec } from 'child_process';
+import { execFile } from 'child_process';
 import { promisify } from 'util';
 import { JSDOM, VirtualConsole } from 'jsdom';
 import * as cheerio from 'cheerio';
@@ -7,7 +7,7 @@ import { gotScraping } from 'got-scraping';
 import { HeaderGenerator } from 'header-generator';
 import fs from 'fs';
 
-const execAsync = promisify(exec);
+const execFileAsync = promisify(execFile);
 
 export class NexusEngine {
   constructor(options = {}) {
@@ -109,7 +109,7 @@ export class NexusEngine {
     const html = await res.text();
     const dom = new JSDOM(html, {
       url,
-      runScripts: 'dangerously',
+      
       virtualConsole: new VirtualConsole()
     });
     this.tabs.set(tabId, { url, dom });
@@ -290,6 +290,11 @@ export class NexusEngine {
   
   // ENGINE 8: Network XHR / Fetch / GraphQL API Interceptor
   async interceptNetworkAPIs(url, filterKeyword = "") {
+    const parsedUrl = new URL(url);
+    if (parsedUrl.protocol !== "http:" && parsedUrl.protocol !== "https:") {
+      throw new Error("Security Block: Only http:// and https:// URLs are allowed.");
+    }
+
     const execPath = this.findChromiumPath();
     if (!execPath) throw new Error("Chromium required for Network API Interceptor.");
 
@@ -339,6 +344,11 @@ export class NexusEngine {
 
   // MASTER OCTA-ENGINE ROUTER ('auto', 'cheerio', 'jsdom', 'chromium', 'playwright', 'obscura', 'tls-stealth', 'cdp-raw')
   async fetchPage(url, tabId = this.activeTabId, options = {}) {
+    const parsedUrl = new URL(url);
+    if (parsedUrl.protocol !== "http:" && parsedUrl.protocol !== "https:") {
+      throw new Error("Security Block: Only http:// and https:// URLs are allowed.");
+    }
+
     const mode = options.engine || 'auto';
 
     if (mode === 'cheerio') return await this.fetchWithCheerio(url);

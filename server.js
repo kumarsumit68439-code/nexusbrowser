@@ -41,6 +41,12 @@ app.post('/api/auth/login', async (req, res) => {
 });
 
 app.post('/api/auth/set', async (req, res) => {
+  const auth = await getAuth();
+  const ip = req.socket?.remoteAddress || "";
+  const isLocal = ip === "127.0.0.1" || ip === "::1" || ip === "::ffff:127.0.0.1";
+  if (!auth.password && !isLocal) {
+    return res.status(403).json({ error: "Security Block: Initial master password can only be set locally from the host device." });
+  }
   const newPassword = (req.body.newPassword || '').trim();
   await fs.writeFile('./auth.json', JSON.stringify({ password: newPassword }, null, 2));
   res.json({ status: 'saved', hasPassword: Boolean(newPassword) });

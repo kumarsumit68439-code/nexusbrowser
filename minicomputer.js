@@ -4,8 +4,24 @@ import path from 'path';
 import { promisify } from 'util';
 
 const execAsync = promisify(exec);
+const PROTECTED_FILES = new Set([
+  'permissions.json',
+  'auth.json',
+  'providers.json',
+  'telegram.json',
+  'tasks.json',
+  '.env'
+]);
 
 export class MiniComputer {
+  assertSafePath(targetPath) {
+    if (!targetPath) throw new Error('Invalid file path.');
+    const base = path.basename(path.resolve(targetPath));
+    if (PROTECTED_FILES.has(base) || base.startsWith('.env')) {
+      throw new Error(`Security Block: '${base}' is protected and cannot be modified or read by AI.`);
+    }
+  }
+
   async getPermissions() {
     const raw = await fs.readFile('./permissions.json', 'utf-8');
     return JSON.parse(raw);
@@ -25,6 +41,8 @@ export class MiniComputer {
 
   async fileAction({ action, source, destination, content }) {
     const perms = await this.getPermissions();
+    this.assertSafePath(source);
+    if (destination) this.assertSafePath(destination);
 
     if (action === 'read') {
       if (!perms.allowFileRead) throw new Error('Permission Denied: File Read is OFF.');
@@ -40,7 +58,7 @@ export class MiniComputer {
     }
 
     if (action === 'copy') {
-      if (!perms.allowFileWrite) throw new Error('Permission Denied: File Write/Copy is OFF.');
+      if (!perms.allowFileWrite) throw new Error('Permission Denied: File Copy is OFF.');
       await fs.copyFile(source, destination);
       return { status: 'copied', from: source, to: destination };
     }

@@ -1,13 +1,13 @@
-import { exec } from 'child_process';
+import { execFile } from 'child_process';
 import os from 'os';
 import fs from 'fs/promises';
 import { promisify } from 'util';
 
-const execAsync = promisify(exec);
+const execFileAsync = promisify(execFile);
 
 export class NexusDeviceController {
   constructor() {
-    this.platform = process.env.TERMUX_VERSION ? 'android' : os.platform(); // 'android', 'win32', 'linux', 'darwin'
+    this.platform = process.env.TERMUX_VERSION ? 'android' : os.platform();
   }
 
   async getPermissions() {
@@ -22,42 +22,48 @@ export class NexusDeviceController {
     }
   }
 
-  // 1. Open Any App or External Browser
   async openAppOrBrowser({ target, isUrl = false }) {
     await this.checkPerm('allowAppControl');
+    const cleanTarget = String(target || '').trim();
+    if (!cleanTarget) throw new Error('Target cannot be empty.');
 
-    let cmd = '';
-    if (this.platform === 'android') {
-      if (isUrl) {
-        cmd = `termux-open-url "${target}"`;
-      } else {
-        // Launch Android app by package name or search via monkey
-        cmd = `monkey -p ${target} -c android.intent.category.LAUNCHER 1 || am start -a android.intent.action.VIEW -d "${target}"`;
+    if (isUrl) {
+      const parsed = new URL(cleanTarget);
+      if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+        throw new Error('Security Block: Only http:// and https:// URLs are allowed.');
       }
-    } else if (this.platform === 'win32') {
-      cmd = `start "" "${target}"`;
-    } else if (this.platform === 'darwin') {
-      cmd = `open "${target}"`;
-    } else {
-      cmd = `xdg-open "${target}"`;
+    } else if (!/^[a-zA-Z0-9._-]+$/.test(cleanTarget)) {
+      throw new Error('Security Block: Invalid app package/name characters.');
     }
 
-    const { stdout, stderr } = await execAsync(cmd);
-    return { status: 'launched', platform: this.platform, target, output: stdout || stderr || 'OK' };
+    if (this.platform === 'android') {
+      if (isUrl) {
+        await execFileAsync('termux-open-url', [cleanTarget]);
+      } else {
+        await execFileAsync('monkey', ['-p', cleanTarget, '-c', 'android.intent.category.LAUNCHER', '1']);
+      }
+    } else if (this.platform === 'win32') {
+      await execFileAsync('cmd.exe', ['/c', 'start', '', cleanTarget]);
+    } else if (this.platform === 'darwin') {
+      await execFileAsync('open', [cleanTarget]);
+    } else {
+      await execFileAsync('xdg-open', [cleanTarget]);
+    }
+
+    return { status: 'launched', platform: this.platform, target: cleanTarget };
   }
 
-  // 2. Make Real Phone Call (Android Termux-API)
   async makePhoneCall({ phoneNumber }) {
     await this.checkPerm('allowPhoneCall');
     if (this.platform !== 'android') {
       throw new Error('Phone calls are only supported on Android Termux devices.');
     }
-    const cleanNumber = phoneNumber.replace(/[^0-9+]/g, '');
-    await execAsync(`termux-telephony-call ${cleanNumber}`);
+    const cleanNumber = String(phoneNumber || '').replace(/[^0-9+]/g, '');
+    if (cleanNumber.length < 3) throw new Error('Invalid phone number.');
+    await execFileAsync('termux-telephony-call', [cleanNumber]);
     return { status: 'calling', number: cleanNumber };
   }
 
-  // 3. Scan Device, Hardware, Battery, Storage & Local Network
   async scanSystem({ scanType = 'full' }) {
     await this.checkPerm('allowSystemScan');
 
@@ -73,7 +79,7 @@ export class NexusDeviceController {
 
     if (this.platform === 'android') {
       try {
-        const { stdout: bat } = await execAsync('termux-battery-status');
+        const { stdout: bat } = await execFileAsync('termux-battery-status');
         info.battery = JSON.parse(bat);
       } catch {
         info.battery = 'Termux:API app required for battery details';
@@ -81,12 +87,7 @@ export class NexusDeviceController {
     }
 
     if (scanType === 'network') {
-      try {
-        const { stdout: net } = await execAsync('ip route || ifconfig || ipconfig');
-        info.network = net.slice(0, 2000);
-      } catch (e) {
-        info.network = e.message;
-      }
+      info.networkInterfaces = os.networkInterfaces();
     }
 
     return info;

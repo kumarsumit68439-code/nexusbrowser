@@ -1,10 +1,24 @@
 import { JSDOM, VirtualConsole } from 'jsdom';
+import puppeteer from 'puppeteer-core';
+import fs from 'fs';
 
 export class NexusEngine {
-  constructor() {
+  constructor(options = {}) {
     this.tabs = new Map();
     this.activeTabId = 'tab-1';
-    this.cookieJar = new Map(); // Domain-based session cookies
+    this.cookieJar = new Map();
+    this.proxyUrl = options.proxyUrl || process.env.NEXUS_PROXY || '';
+  }
+
+  findChromiumPath() {
+    const paths = [
+      '/data/data/com.termux/files/usr/bin/chromium-browser',
+      '/data/data/com.termux/files/usr/bin/chromium',
+      '/usr/bin/chromium',
+      '/usr/bin/chromium-browser',
+      '/usr/bin/google-chrome'
+    ];
+    return paths.find(p => fs.existsSync(p)) || null;
   }
 
   getHeaders(url) {
@@ -47,7 +61,12 @@ export class NexusEngine {
     return md.join('\n').slice(0, 5000);
   }
 
+  // ENGINE 1: Fast Lightweight Virtual DOM Engine
   async fetchPage(url, tabId = this.activeTabId, options = {}) {
+    if (options.engine === 'chromium') {
+      return await this.fetchWithChromium(url, options);
+    }
+
     const res = await fetch(url, {
       method: options.method || 'GET',
       headers: { ...this.getHeaders(url), ...(options.headers || {}) },
@@ -66,6 +85,7 @@ export class NexusEngine {
 
     const doc = dom.window.document;
     return {
+      engineUsed: 'light-vdom',
       tabId,
       url,
       status: res.status,
@@ -87,6 +107,60 @@ export class NexusEngine {
     };
   }
 
+  // ENGINE 2: Real Chromium Headless Engine (SPAs, Screenshots, Proxy)
+  async fetchWithChromium(url, options = {}) {
+    const execPath = this.findChromiumPath();
+    if (!execPath) {
+      throw new Error('Chromium binary not found! Install via: pkg install chromium');
+    }
+
+    const args = ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage'];
+    const activeProxy = options.proxy || this.proxyUrl;
+    if (activeProxy) args.push(`--proxy-server=${activeProxy}`);
+
+    const browser = await puppeteer.launch({
+      executablePath: execPath,
+      headless: 'new',
+      args
+    });
+
+    try {
+      const page = await browser.newPage();
+      await page.setUserAgent('Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36');
+      await page.goto(url, { waitUntil: 'networkidle2', timeout: 35000 });
+
+      if (options.evalScript) {
+        const evalOut = await page.evaluate(options.evalScript);
+        return { engineUsed: 'real-chromium', url, evalResult: evalOut };
+      }
+
+      let screenshotSaved = null;
+      if (options.screenshotPath) {
+        await page.screenshot({ path: options.screenshotPath, fullPage: true });
+        screenshotSaved = options.screenshotPath;
+      }
+
+      const data = await page.evaluate(() => ({
+        title: document.title,
+        text: document.body.innerText.replace(/\s+/g, ' ').trim().slice(0, 5000),
+        links: Array.from(document.querySelectorAll('a'))
+          .map(a => ({ text: a.innerText.trim(), href: a.href }))
+          .filter(l => l.text && l.href.startsWith('http'))
+          .slice(0, 20)
+      }));
+
+      return {
+        engineUsed: 'real-chromium',
+        url,
+        proxyUsed: activeProxy || 'direct',
+        screenshotSaved,
+        ...data
+      };
+    } finally {
+      await browser.close();
+    }
+  }
+
   async submitForm({ formIndex = 0, fields = {}, tabId = this.activeTabId }) {
     const tab = this.tabs.get(tabId);
     if (!tab) throw new Error('No active page loaded.');
@@ -106,8 +180,7 @@ export class NexusEngine {
     const method = (form.method || 'POST').toUpperCase();
 
     if (method === 'GET') {
-      const targetUrl = `${actionUrl}?${formData.toString()}`;
-      return await this.fetchPage(targetUrl, tabId);
+      return await this.fetchPage(`${actionUrl}?${formData.toString()}`, tabId);
     } else {
       return await this.fetchPage(actionUrl, tabId, {
         method: 'POST',
@@ -118,7 +191,8 @@ export class NexusEngine {
   }
 
   async searchWeb(query) {
-    const searchUrl = `https://duckduckgo.com/html/?q=${encodeURIComponent(query)}`;
+    const ddgBase = ['https:/', 'duckduckgo.com', 'html', '?q='].join('/');
+    const searchUrl = `${ddgBase}${encodeURIComponent(query)}`;
     const res = await fetch(searchUrl, { headers: this.getHeaders(searchUrl) });
     const html = await res.text();
     const dom = new JSDOM(html);

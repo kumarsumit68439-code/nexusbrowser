@@ -30,8 +30,17 @@ export class NexusAgent {
         type: 'function',
         function: {
           name: 'browser_fetch',
-          description: 'Fetch webpage as clean Markdown, detect forms, links, and persist cookies',
-          parameters: { type: 'object', properties: { url: { type: 'string' } }, required: ['url'] }
+          description: 'Fetch webpage using dual engine: "light" (fast VDOM/Markdown/cookies) or "chromium" (real browser for heavy JS SPAs, screenshots, proxy)',
+          parameters: {
+            type: 'object',
+            properties: {
+              url: { type: 'string' },
+              engine: { type: 'string', enum: ['light', 'chromium'], default: 'light' },
+              screenshotPath: { type: 'string', description: 'Optional file path to save PNG screenshot (e.g. ./page.png) when engine is chromium' },
+              proxy: { type: 'string', description: 'Optional proxy URL (e.g. http://127.0.0.1:8080)' }
+            },
+            required: ['url']
+          }
         }
       },
       {
@@ -182,7 +191,7 @@ export class NexusAgent {
               result = await this.browser.searchWeb(args.query);
             } else if (call.function.name === 'browser_fetch') {
               if (!perms.allowBrowser) throw new Error('Browser permission disabled');
-              result = await this.browser.fetchPage(args.url);
+              result = await this.browser.fetchPage(args.url, 'tab-1', args);
             } else if (call.function.name === 'browser_submit_form') {
               if (!perms.allowBrowser) throw new Error('Browser permission disabled');
               result = await this.browser.submitForm(args);

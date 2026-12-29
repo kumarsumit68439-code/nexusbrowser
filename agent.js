@@ -2,13 +2,15 @@ import { NexusEngine } from './engine.js';
 import { MiniComputer } from './minicomputer.js';
 import { NexusDeviceController } from './device_controller.js';
 
+const cooldownMap = new Map(); // Track rate-limited keys temporarily
+
 export class NexusAgent {
   constructor({ apiKey, baseUrl, model, fallbackPool = [] }) {
-    const defaultGroq = ['https:/', 'api.groq.com', 'openai', 'v1'].join('/');
+    const defaultGroq = ['https:/', 'groq.com', 'openai', 'v1'].join('/');
     this.primary = {
       apiKey: (apiKey || '').trim(),
       baseUrl: (baseUrl || defaultGroq).replace(/\/+$/, ''),
-      model: model || 'llama-3.3-70b-versatile'
+      model: model || 'llama-3.1-8b-instant'
     };
     this.fallbackPool = fallbackPool;
     this.browser = new NexusEngine();
@@ -20,13 +22,24 @@ export class NexusAgent {
     return url.includes('127.0.0.1') || url.includes('localhost') || url.includes('0.0.0.0');
   }
 
+  // Compress older tool messages so token consumption stays ultra-low across 14 steps
+  compactMessages(messages) {
+    if (messages.length <= 6) return messages;
+    return messages.map((m, idx) => {
+      if (idx > 1 && idx < messages.length - 3 && m.role === 'tool' && m.content.length > 350) {
+        return { ...m, content: m.content.slice(0, 350) + '...[trimmed]' };
+      }
+      return m;
+    });
+  }
+
   getTools() {
     return [
       {
         type: 'function',
         function: {
           name: 'web_search',
-          description: 'Search the real internet for live data and URLs',
+          description: 'Search web for live data',
           parameters: { type: 'object', properties: { query: { type: 'string' } }, required: ['query'] }
         }
       },
@@ -34,7 +47,7 @@ export class NexusAgent {
         type: 'function',
         function: {
           name: 'browser_fetch',
-          description: 'Fetch webpage using Penta-Engine router: auto, cheerio, jsdom, chromium, playwright, or obscura',
+          description: 'Fetch URL via auto, cheerio, jsdom, chromium, playwright, or obscura',
           parameters: {
             type: 'object',
             properties: {
@@ -51,13 +64,10 @@ export class NexusAgent {
         type: 'function',
         function: {
           name: 'browser_submit_form',
-          description: 'Auto-fill and submit a web form with session cookies',
+          description: 'Fill and submit web form',
           parameters: {
             type: 'object',
-            properties: {
-              formIndex: { type: 'number', default: 0 },
-              fields: { type: 'object' }
-            },
+            properties: { formIndex: { type: 'number', default: 0 }, fields: { type: 'object' } },
             required: ['fields']
           }
         }
@@ -66,7 +76,7 @@ export class NexusAgent {
         type: 'function',
         function: {
           name: 'browser_eval',
-          description: 'Run JavaScript inside the loaded webpage DOM',
+          description: 'Run JS in loaded DOM',
           parameters: { type: 'object', properties: { script: { type: 'string' } }, required: ['script'] }
         }
       },
@@ -74,7 +84,7 @@ export class NexusAgent {
         type: 'function',
         function: {
           name: 'open_app_or_browser',
-          description: 'Launch an app or URL in the real device browser',
+          description: 'Open app or URL on device',
           parameters: {
             type: 'object',
             properties: { target: { type: 'string' }, isUrl: { type: 'boolean' } },
@@ -86,7 +96,7 @@ export class NexusAgent {
         type: 'function',
         function: {
           name: 'make_phone_call',
-          description: 'Place a real phone call on Android device',
+          description: 'Place phone call on Android',
           parameters: { type: 'object', properties: { phoneNumber: { type: 'string' } }, required: ['phoneNumber'] }
         }
       },
@@ -94,7 +104,7 @@ export class NexusAgent {
         type: 'function',
         function: {
           name: 'scan_device',
-          description: 'Scan device hardware, RAM, battery, and network status',
+          description: 'Scan hardware, RAM, battery, network',
           parameters: { type: 'object', properties: { scanType: { type: 'string', enum: ['full', 'network'] } } }
         }
       },
@@ -102,7 +112,7 @@ export class NexusAgent {
         type: 'function',
         function: {
           name: 'terminal_exec',
-          description: 'Run a real CLI shell command on the device (requires allowTerminal permission)',
+          description: 'Run CLI command (if permitted)',
           parameters: { type: 'object', properties: { command: { type: 'string' } }, required: ['command'] }
         }
       },
@@ -110,7 +120,7 @@ export class NexusAgent {
         type: 'function',
         function: {
           name: 'file_manager',
-          description: 'Read, write, copy, cut, or delete files',
+          description: 'Read, write, copy, cut, delete files',
           parameters: {
             type: 'object',
             properties: {
@@ -127,25 +137,25 @@ export class NexusAgent {
   }
 
   async callLLMWithFallback(messages, onLog) {
+    const now = Date.now();
     const candidates = [this.primary, ...this.fallbackPool];
     let lastError = null;
+    const optimizedMessages = this.compactMessages(messages);
 
     for (let i = 0; i < candidates.length; i++) {
       const cfg = candidates[i];
       const isLocal = this.isLocalEndpoint(cfg.baseUrl || '');
-
-      // Allow keyless execution if endpoint is localhost/Ollama; otherwise require API key
       if (!cfg.apiKey && !isLocal) continue;
+
+      const keySig = `${cfg.baseUrl}:${cfg.apiKey?.slice(-6) || 'local'}`;
+      const coolUntil = cooldownMap.get(keySig) || 0;
+      if (now < coolUntil) continue; // Skip rate-limited key until cooldown expires
 
       const endpoint = cfg.baseUrl.endsWith('/chat/completions')
         ? cfg.baseUrl
         : `${cfg.baseUrl.replace(/\/+$/, '')}/chat/completions`;
 
-      const headers = {
-        'Content-Type': 'application/json',
-        'HTTP-Referer': 'http://127.0.0.1:9222',
-        'X-Title': 'NexusBots OS v6.1'
-      };
+      const headers = { 'Content-Type': 'application/json' };
       if (cfg.apiKey) headers['Authorization'] = `Bearer ${cfg.apiKey}`;
 
       try {
@@ -154,32 +164,39 @@ export class NexusAgent {
           headers,
           body: JSON.stringify({
             model: cfg.model,
-            messages,
+            messages: optimizedMessages,
             tools: this.getTools(),
-            tool_choice: 'auto'
+            tool_choice: 'auto',
+            max_tokens: 1024
           })
         });
 
         const data = await res.json();
         if (data.choices && data.choices[0]) {
-          if (i > 0) onLog(`🔄 Auto-Fallback switched to: ${cfg.model} (${cfg.baseUrl})`);
+          if (i > 0) onLog(`🔄 Switched to Pool #${i + 1}: ${cfg.model}`);
           return data.choices[0].message;
         }
         throw new Error(JSON.stringify(data.error || data));
       } catch (err) {
         lastError = err;
-        onLog(`⚠️ Provider [${cfg.model}] failed (${err.message.slice(0, 70)}). Trying next...`);
+        // Put rate-limited (429) or quota-exceeded keys in 60s cooldown
+        if (err.message.includes('429') || err.message.toLowerCase().includes('rate') || err.message.toLowerCase().includes('quota')) {
+          cooldownMap.set(keySig, Date.now() + 60000);
+        }
+        onLog(`⚠️ [${cfg.model}] skipped (${err.message.slice(0, 55)}). Rotating...`);
       }
     }
-    throw new Error(`All configured AI providers failed or missing API key. Last error: ${lastError?.message || 'No valid key/local endpoint'}`);
+    throw new Error(`All providers busy/failed. Last: ${lastError?.message || 'Add more fallback keys'}`);
   }
 
   async run(userPrompt, onLog = console.log) {
     const perms = await this.pc.getPermissions();
+    const enabledTools = Object.entries(perms).filter(([k, v]) => v === true).map(([k]) => k).join(',');
+
     const messages = [
       {
         role: 'system',
-        content: `${perms.customInstructions}\nDevice OS: ${this.device.platform}\nActive Permissions: ${JSON.stringify(perms)}`
+        content: `${perms.customInstructions} OS:${this.device.platform}. Enabled:[${enabledTools}]. Be concise.`
       },
       { role: 'user', content: userPrompt }
     ];
@@ -191,18 +208,18 @@ export class NexusAgent {
       if (msg.tool_calls && msg.tool_calls.length > 0) {
         for (const call of msg.tool_calls) {
           const args = JSON.parse(call.function.arguments || '{}');
-          onLog(`🤖 [Step ${step}] ${call.function.name} -> ${JSON.stringify(args)}`);
+          onLog(`⚡ [Step ${step}] ${call.function.name}`);
 
           let result;
           try {
             if (call.function.name === 'web_search') {
-              if (!perms.allowSearch) throw new Error('Search permission disabled');
+              if (!perms.allowSearch) throw new Error('Search disabled');
               result = await this.browser.searchWeb(args.query);
             } else if (call.function.name === 'browser_fetch') {
-              if (!perms.allowBrowser) throw new Error('Browser permission disabled');
+              if (!perms.allowBrowser) throw new Error('Browser disabled');
               result = await this.browser.fetchPage(args.url, 'tab-1', args);
             } else if (call.function.name === 'browser_submit_form') {
-              if (!perms.allowBrowser) throw new Error('Browser permission disabled');
+              if (!perms.allowBrowser) throw new Error('Browser disabled');
               result = await this.browser.submitForm(args);
             } else if (call.function.name === 'browser_eval') {
               result = { result: this.browser.evalJS(args.script) };
@@ -219,7 +236,6 @@ export class NexusAgent {
             }
           } catch (err) {
             result = { error: err.message };
-            onLog(`❌ Tool Error: ${err.message}`);
           }
 
           messages.push({
@@ -232,6 +248,6 @@ export class NexusAgent {
         return msg.content;
       }
     }
-    return 'Max execution steps reached.';
+    return 'Max steps reached.';
   }
 }

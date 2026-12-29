@@ -62,7 +62,7 @@ export class NexusEngine {
       else if (tag === 'a' && el.href?.startsWith('http')) md.push(`[${txt}](${el.href})`);
       else md.push(txt);
     });
-    return md.join('\n').slice(0, 5000);
+    return md.join('\n').slice(0, 1800);
   }
 
   // ENGINE 1: Ultra-Fast Cheerio Static Engine
@@ -85,8 +85,8 @@ export class NexusEngine {
       url,
       status: res.status,
       title: $('title').text().trim(),
-      text: $('body').text().replace(/\s+/g, ' ').trim().slice(0, 5000),
-      links: links.slice(0, 20)
+      text: $('body').text().replace(/\s+/g, ' ').trim().slice(0, 1800),
+      links: links.slice(0, 10)
     };
   }
 
@@ -128,7 +128,7 @@ export class NexusEngine {
       links: Array.from(doc.querySelectorAll('a'))
         .map(a => ({ text: a.textContent.trim(), href: a.href }))
         .filter(l => l.text && l.href.startsWith('http'))
-        .slice(0, 20)
+        .slice(0, 10)
     };
   }
 
@@ -153,11 +153,11 @@ export class NexusEngine {
 
       const data = await page.evaluate(() => ({
         title: document.title,
-        text: document.body.innerText.replace(/\s+/g, ' ').trim().slice(0, 5000),
+        text: document.body.innerText.replace(/\s+/g, ' ').trim().slice(0, 1800),
         links: Array.from(document.querySelectorAll('a'))
           .map(a => ({ text: a.innerText.trim(), href: a.href }))
           .filter(l => l.text && l.href.startsWith('http'))
-          .slice(0, 20)
+          .slice(0, 10)
       }));
 
       return {
@@ -192,7 +192,7 @@ export class NexusEngine {
       await page.goto(url, { waitUntil: "domcontentloaded", timeout: 35000 });
       if (options.screenshotPath) await page.screenshot({ path: options.screenshotPath, fullPage: true });
       const title = await page.title();
-      const text = await page.evaluate(() => document.body.innerText.replace(/\s+/g, " ").trim().slice(0, 5000));
+      const text = await page.evaluate(() => document.body.innerText.replace(/\s+/g, " ").trim().slice(0, 1800));
       return { engineUsed: "playwright-stealth", url, title, text };
     } finally {
       await browser.close();
@@ -208,7 +208,7 @@ export class NexusEngine {
       return {
         engineUsed: "obscura-native-v8",
         url,
-        output: stdout.trim().slice(0, 5000)
+        output: stdout.trim().slice(0, 1800)
       };
     } catch (err) {
       // Fallback to Real Chromium if native Obscura binary is not compiled on mobile ARM
@@ -278,7 +278,7 @@ export class NexusEngine {
     const res = await fetch(searchUrl, { headers: this.getHeaders(searchUrl) });
     const html = await res.text();
     const dom = new JSDOM(html);
-    const results = Array.from(dom.window.document.querySelectorAll('.result')).slice(0, 8).map(el => ({
+    const results = Array.from(dom.window.document.querySelectorAll('.result')).slice(0, 5).map(el => ({
       title: el.querySelector('.result__title')?.textContent.trim(),
       url: el.querySelector('.result__url')?.href,
       snippet: el.querySelector('.result__snippet')?.textContent.trim()

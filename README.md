@@ -1,10 +1,11 @@
-[![NexusBots CI](https://github.com)](https://github.com)
 
-# ⚡ NexusBrowser & NexusBots OS v9.1 (Hardened Developer Edition)
+# ⚡ NexusBrowser & NexusBots OS v11.0
 
 **License:** MIT | **Platform:** Android (Termux) • Linux • Windows • macOS
 
 ![NexusBrowser Banner](./assets/nexusbrowser-banner.svg)
+
+![Live Demo](./assets/live-demo.svg)
 
 ## 🚀 1. Octa-Engine Universal Browser Architecture
 ![Octa Engine Matrix](./assets/octa-engine-matrix.svg)

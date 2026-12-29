@@ -49,12 +49,12 @@ export class NexusAgent {
         type: 'function',
         function: {
           name: 'browser_fetch',
-          description: 'Fetch URL via auto, cheerio, jsdom, chromium, playwright, or obscura',
+          description: 'Fetch URL via auto, cheerio, jsdom, chromium, playwright, obscura, tls-stealth (Cloudflare/WAF JA3 fingerprint bypass), or cdp-raw (direct Chrome DevTools Protocol)',
           parameters: {
             type: 'object',
             properties: {
               url: { type: 'string' },
-              engine: { type: 'string', enum: ['auto', 'cheerio', 'jsdom', 'chromium', 'playwright', 'obscura'], default: 'auto' },
+              engine: { type: 'string', enum: ['auto', 'cheerio', 'jsdom', 'chromium', 'playwright', 'obscura', 'tls-stealth', 'cdp-raw'], default: 'auto' },
               screenshotPath: { type: 'string' },
               proxy: { type: 'string' }
             },

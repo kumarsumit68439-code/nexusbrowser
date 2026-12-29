@@ -1,40 +1,67 @@
-<svg width="860" height="260" viewBox="0 0 860 260" xmlns="http://www.w3.org/2000/svg">
+<svg width="900" height="440" viewBox="0 0 900 440" xmlns="http://www.w3.org/2000/svg">
   <defs>
-    <linearGradient id="bg1" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#0d1117"/>
-      <stop offset="100%" stop-color="#161b22"/>
+    <linearGradient id="bgA" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#090d16"/>
+      <stop offset="50%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#090d16"/>
     </linearGradient>
-    <linearGradient id="accent1" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="#58a6ff"/>
-      <stop offset="100%" stop-color="#3fb950"/>
+    <linearGradient id="glowBlue" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#818cf8"/>
     </linearGradient>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="110%">
+      <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#000000" flood-opacity="0.6"/>
+    </filter>
   </defs>
-  <rect width="860" height="260" rx="14" fill="url(#bg1)" stroke="#30363d" stroke-width="2"/>
-  <rect x="28" y="26" width="804" height="6" rx="3" fill="url(#accent1)"/>
-  <text x="34" y="72" fill="#58a6ff" font-family="monospace" font-size="30" font-weight="bold">⚡ NEXUSBROWSER ENGINE v3.3</text>
-  <text x="34" y="100" fill="#8b949e" font-family="monospace" font-size="14">Lightweight Headless Browser Engine Built From Scratch for AI &amp; Automation</text>
+  <rect width="900" height="440" rx="16" fill="url(#bgA)" stroke="#1e293b" stroke-width="2"/>
   
-  <rect x="34" y="122" width="185" height="108" rx="8" fill="#010409" stroke="#30363d"/>
-  <text x="48" y="148" fill="#79c0ff" font-family="monospace" font-size="14" font-weight="bold">1. Stealth Fetch</text>
-  <text x="48" y="170" fill="#c9d1d9" font-family="monospace" font-size="12">• Custom User-Agents</text>
-  <text x="48" y="188" fill="#c9d1d9" font-family="monospace" font-size="12">• Session Cookie Jar</text>
-  <text x="48" y="206" fill="#c9d1d9" font-family="monospace" font-size="12">• Anti-Block Headers</text>
+  <!-- Header -->
+  <text x="36" y="48" fill="url(#glowBlue)" font-family="system-ui, -apple-system, sans-serif" font-size="28" font-weight="800">⚡ NexusBrowser Engine v3.3</text>
+  <text x="36" y="74" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="14">Autonomous Stealth Headless Browser • Virtual DOM • Session Cookie Jar • Auto Form Submit</text>
+  <rect x="740" y="28" width="124" height="30" rx="15" fill="#0f291e" stroke="#10b981"/>
+  <text x="762" y="48" fill="#34d399" font-family="monospace" font-size="12" font-weight="bold">● ENGINE LIVE</text>
 
-  <rect x="234" y="122" width="185" height="108" rx="8" fill="#010409" stroke="#30363d"/>
-  <text x="248" y="148" fill="#7ee787" font-family="monospace" font-size="14" font-weight="bold">2. Virtual DOM</text>
-  <text x="248" y="170" fill="#c9d1d9" font-family="monospace" font-size="12">• Live JS Sandbox</text>
-  <text x="248" y="188" fill="#c9d1d9" font-family="monospace" font-size="12">• HTML to Markdown</text>
-  <text x="248" y="206" fill="#c9d1d9" font-family="monospace" font-size="12">• Multi-Tab Memory</text>
+  <!-- Realistic Browser Window Mockup -->
+  <g filter="url(#shadow)">
+    <rect x="36" y="98" width="520" height="308" rx="10" fill="#0b1120" stroke="#334155" stroke-width="1.5"/>
+    <path d="M36 108 Q36 98 46 98 L546 98 Q556 98 556 108 L556 132 L36 132 Z" fill="#1e293b"/>
+    <circle cx="56" cy="115" r="5.5" fill="#ef4444"/>
+    <circle cx="74" cy="115" r="5.5" fill="#f59e0b"/>
+    <circle cx="92" cy="115" r="5.5" fill="#10b981"/>
+    <rect x="118" y="104" width="360" height="22" rx="5" fill="#0f172a" stroke="#334155"/>
+    <text x="130" y="119" fill="#38bdf8" font-family="monospace" font-size="11">🔒 nexus://stealth-session/active-tab-1</text>
 
-  <rect x="434" y="122" width="185" height="108" rx="8" fill="#010409" stroke="#30363d"/>
-  <text x="448" y="148" fill="#d2a8ff" font-family="monospace" font-size="14" font-weight="bold">3. Auto-Forms</text>
-  <text x="448" y="170" fill="#c9d1d9" font-family="monospace" font-size="12">• Auto Form Detect</text>
-  <text x="448" y="188" fill="#c9d1d9" font-family="monospace" font-size="12">• GET/POST Submit</text>
-  <text x="448" y="206" fill="#c9d1d9" font-family="monospace" font-size="12">• Login Persistence</text>
+    <!-- Inside Browser Content -->
+    <text x="54" y="160" fill="#e2e8f0" font-family="monospace" font-size="13" font-weight="bold">[1] Stealth Request &amp; Cookie Persistence</text>
+    <rect x="54" y="170" width="484" height="54" rx="6" fill="#0f172a" stroke="#1e293b"/>
+    <text x="66" y="190" fill="#34d399" font-family="monospace" font-size="11">GET /dashboard HTTP/1.1 | User-Agent: Android 14 Pixel 8</text>
+    <text x="66" y="208" fill="#94a3b8" font-family="monospace" font-size="11">Cookie: session_id=nx_98a7f6c; auth_token=verified [SAVED]</text>
 
-  <rect x="634" y="122" width="198" height="108" rx="8" fill="#010409" stroke="#30363d"/>
-  <text x="648" y="148" fill="#ffa657" font-family="monospace" font-size="14" font-weight="bold">4. Search &amp; MCP</text>
-  <text x="648" y="170" fill="#c9d1d9" font-family="monospace" font-size="12">• Real-Time Web Search</text>
-  <text x="648" y="188" fill="#c9d1d9" font-family="monospace" font-size="12">• Link &amp; Data Scraper</text>
-  <text x="648" y="206" fill="#c9d1d9" font-family="monospace" font-size="12">• Claude/Cursor MCP</text>
+    <text x="54" y="248" fill="#e2e8f0" font-family="monospace" font-size="13" font-weight="bold">[2] Live Virtual DOM &amp; Markdown Parser</text>
+    <rect x="54" y="258" width="484" height="54" rx="6" fill="#0f172a" stroke="#1e293b"/>
+    <text x="66" y="278" fill="#818cf8" font-family="monospace" font-size="11">window.eval("document.title") -&gt; "Authenticated Portal"</text>
+    <text x="66" y="296" fill="#94a3b8" font-family="monospace" font-size="11">Clean Markdown Extracted: 4,210 chars | 18 Links | 2 Forms</text>
+
+    <text x="54" y="336" fill="#e2e8f0" font-family="monospace" font-size="13" font-weight="bold">[3] Auto Form Detection &amp; Submission</text>
+    <rect x="54" y="346" width="484" height="44" rx="6" fill="#0f172a" stroke="#1e293b"/>
+    <text x="66" y="372" fill="#fbbf24" font-family="monospace" font-size="11">POST /login -&gt; Auto-Filled { user, pass } -&gt; 200 OK</text>
+  </g>
+
+  <!-- Right Side Pipeline Cards -->
+  <g filter="url(#shadow)">
+    <rect x="576" y="98" width="288" height="92" rx="10" fill="#111827" stroke="#38bdf8" stroke-width="1"/>
+    <text x="594" y="124" fill="#38bdf8" font-family="system-ui, sans-serif" font-size="15" font-weight="bold">🛡️ Anti-Detection Stealth</text>
+    <text x="594" y="146" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="12">Mimics real mobile/desktop browsers</text>
+    <text x="594" y="166" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="12">with full Sec-Fetch &amp; Cookie headers.</text>
+
+    <rect x="576" y="206" width="288" height="92" rx="10" fill="#111827" stroke="#a855f7" stroke-width="1"/>
+    <text x="594" y="232" fill="#c084fc" font-family="system-ui, sans-serif" font-size="15" font-weight="bold">⚡ Zero-Bloat JS Engine</text>
+    <text x="594" y="254" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="12">Runs directly inside Termux &amp; Linux</text>
+    <text x="594" y="274" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="12">without heavy Chromium RAM overhead.</text>
+
+    <rect x="576" y="314" width="288" height="92" rx="10" fill="#111827" stroke="#10b981" stroke-width="1"/>
+    <text x="594" y="340" fill="#34d399" font-family="system-ui, sans-serif" font-size="15" font-weight="bold">🔌 MCP &amp; REST API Ready</text>
+    <text x="594" y="362" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="12">Connects to Claude, Cursor &amp; custom</text>
+    <text x="594" y="382" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="12">AI agents via JSON-RPC stdio.</text>
+  </g>
 </svg>

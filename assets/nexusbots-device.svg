@@ -1,19 +1,39 @@
-<svg width="860" height="250" viewBox="0 0 860 250" xmlns="http://www.w3.org/2000/svg">
-  <rect width="860" height="250" rx="14" fill="#0d1117" stroke="#30363d" stroke-width="2"/>
-  <text x="34" y="54" fill="#3fb950" font-family="monospace" font-size="26" font-weight="bold">🤖 NEXUSBOTS — CROSS-PLATFORM DEVICE &amp; OS CONTROLLER</text>
-  <text x="34" y="80" fill="#8b949e" font-family="monospace" font-size="13">Manages Android (Termux), Linux, Windows &amp; macOS with Real Permission Controls</text>
+<svg width="900" height="430" viewBox="0 0 900 430" xmlns="http://www.w3.org/2000/svg">
+  <rect width="900" height="430" rx="16" fill="#070b0e" stroke="#1f2937" stroke-width="2"/>
+  <text x="36" y="48" fill="#34d399" font-family="system-ui, sans-serif" font-size="28" font-weight="800">🤖 NexusBots — Real OS, Phone &amp; PC Mini-Computer</text>
+  <text x="36" y="74" fill="#9ca3af" font-family="system-ui, sans-serif" font-size="14">Controls Android (Termux), Linux, Windows &amp; macOS with Real Hardware &amp; Permission Guard</text>
 
-  <rect x="34" y="102" width="385" height="120" rx="8" fill="#010409" stroke="#30363d"/>
-  <text x="50" y="128" fill="#79c0ff" font-family="monospace" font-size="14" font-weight="bold">Real Hardware &amp; App Actions</text>
-  <text x="50" y="152" fill="#c9d1d9" font-family="monospace" font-size="12">• Launch Apps &amp; External Browsers</text>
-  <text x="50" y="172" fill="#c9d1d9" font-family="monospace" font-size="12">• Full Device Scan (RAM, CPU, Battery, IP)</text>
-  <text x="50" y="192" fill="#c9d1d9" font-family="monospace" font-size="12">• Real Phone Calls (via Termux:API)</text>
-  <text x="50" y="212" fill="#c9d1d9" font-family="monospace" font-size="12">• Live Bash / CLI Command Execution</text>
+  <!-- Realistic Termux Terminal Window -->
+  <rect x="36" y="96" width="540" height="302" rx="10" fill="#000000" stroke="#374151" stroke-width="1.5"/>
+  <path d="M36 106 Q36 96 46 96 L566 96 Q576 96 576 106 L576 128 L36 128 Z" fill="#1f2937"/>
+  <circle cx="56" cy="112" r="5" fill="#ef4444"/>
+  <circle cx="74" cy="112" r="5" fill="#f59e0b"/>
+  <circle cx="92" cy="112" r="5" fill="#10b981"/>
+  <text x="116" y="116" fill="#d1d5db" font-family="monospace" font-size="11">u0_a522@termux: ~/nexusbrowser (nexusbots)</text>
 
-  <rect x="439" y="102" width="387" height="120" rx="8" fill="#010409" stroke="#30363d"/>
-  <text x="455" y="128" fill="#ffa657" font-family="monospace" font-size="14" font-weight="bold">Mini-Computer File &amp; Security Engine</text>
-  <text x="455" y="152" fill="#c9d1d9" font-family="monospace" font-size="12">• File Ops: Read, Write, Copy, Cut, Delete</text>
-  <text x="455" y="172" fill="#c9d1d9" font-family="monospace" font-size="12">• Toggleable Permissions (permissions.json)</text>
-  <text x="455" y="192" fill="#c9d1d9" font-family="monospace" font-size="12">• Dangerous Command Blocker Guard</text>
-  <text x="455" y="212" fill="#c9d1d9" font-family="monospace" font-size="12">• 1-Command CLI Launcher: nexusbots</text>
+  <text x="52" y="152" fill="#34d399" font-family="monospace" font-size="12">~/nexusbrowser $ nexusbots</text>
+  <text x="52" y="174" fill="#60a5fa" font-family="monospace" font-size="12">🚀 Active AI: [GROQ] | Fallbacks: 2 Ready</text>
+  <text x="52" y="198" fill="#f3f4f6" font-family="monospace" font-size="12">NexusBots &gt; scan my device &amp; open github in chrome</text>
+  <text x="52" y="222" fill="#fbbf24" font-family="monospace" font-size="11">🤖 [Step 1] scan_device -&gt; {"scanType":"full"}</text>
+  <text x="52" y="242" fill="#fbbf24" font-family="monospace" font-size="11">🤖 [Step 2] open_app_or_browser -&gt; {"target":"https://github.com"}</text>
+  <text x="52" y="268" fill="#34d399" font-family="monospace" font-size="12">💡 Result:</text>
+  <text x="52" y="288" fill="#d1d5db" font-family="monospace" font-size="11">• OS: Android (arm64) | RAM: 3.6 GB (978 MB Free)</text>
+  <text x="52" y="306" fill="#d1d5db" font-family="monospace" font-size="11">• Battery: 42% (GOOD, 33°C, Discharging)</text>
+  <text x="52" y="324" fill="#d1d5db" font-family="monospace" font-size="11">• Action: Launched Chrome -&gt; https://github.com [OK]</text>
+  <text x="52" y="354" fill="#34d399" font-family="monospace" font-size="12">NexusBots &gt; █</text>
+
+  <!-- Right Permission Matrix Card -->
+  <rect x="596" y="96" width="268" height="302" rx="10" fill="#111827" stroke="#374151"/>
+  <text x="614" y="126" fill="#f9fafb" font-family="system-ui, sans-serif" font-size="15" font-weight="bold">🛡️ Live Permission Guard</text>
+  <text x="614" y="146" fill="#9ca3af" font-family="monospace" font-size="11">Controlled via permissions.json</text>
+
+  <text x="614" y="178" fill="#34d399" font-family="monospace" font-size="12">[✓] allowBrowser</text>
+  <text x="614" y="202" fill="#34d399" font-family="monospace" font-size="12">[✓] allowSearch</text>
+  <text x="614" y="226" fill="#34d399" font-family="monospace" font-size="12">[✓] allowTerminal</text>
+  <text x="614" y="250" fill="#34d399" font-family="monospace" font-size="12">[✓] allowAppControl</text>
+  <text x="614" y="274" fill="#34d399" font-family="monospace" font-size="12">[✓] allowSystemScan</text>
+  <text x="614" y="298" fill="#34d399" font-family="monospace" font-size="12">[✓] allowFileRead/Write</text>
+  <text x="614" y="322" fill="#f87171" font-family="monospace" font-size="12">[×] allowFileDelete (Safe)</text>
+  <text x="614" y="346" fill="#f87171" font-family="monospace" font-size="12">[×] allowPhoneCall (Toggle)</text>
+  <text x="614" y="378" fill="#60a5fa" font-family="monospace" font-size="11">+ Dangerous Command Blocker</text>
 </svg>

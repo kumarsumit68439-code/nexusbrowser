@@ -136,7 +136,7 @@ export class NexusAgent {
     ];
   }
 
-  async callLLMWithFallback(messages, onLog) {
+  async callLLMWithFallback(messages, onLog, stats) {
     const now = Date.now();
     const candidates = [this.primary, ...this.fallbackPool];
     let lastError = null;
@@ -173,6 +173,11 @@ export class NexusAgent {
 
         const data = await res.json();
         if (data.choices && data.choices[0]) {
+          const rawLen = JSON.stringify(messages).length;
+          const optLen = JSON.stringify(optimizedMessages).length;
+          stats.savedTokens += Math.max(0, Math.round((rawLen - optLen) / 4));
+          stats.promptTokens += data.usage?.prompt_tokens || Math.round(optLen / 4);
+          stats.completionTokens += data.usage?.completion_tokens || Math.round((data.choices[0].message.content || "").length / 4);
           if (i > 0) onLog(`🔄 Switched to Pool #${i + 1}: ${cfg.model}`);
           return data.choices[0].message;
         }
@@ -189,7 +194,8 @@ export class NexusAgent {
     throw new Error(`All providers busy/failed. Last: ${lastError?.message || 'Add more fallback keys'}`);
   }
 
-  async run(userPrompt, onLog = console.log) {
+  async run(userPrompt, onLog = console.log, statsOut = null) {
+    const stats = { promptTokens: 0, completionTokens: 0, savedTokens: 0 };
     const perms = await this.pc.getPermissions();
     const enabledTools = Object.entries(perms).filter(([k, v]) => v === true).map(([k]) => k).join(',');
 
@@ -202,7 +208,7 @@ export class NexusAgent {
     ];
 
     for (let step = 1; step <= 14; step++) {
-      const msg = await this.callLLMWithFallback(messages, onLog);
+      const msg = await this.callLLMWithFallback(messages, onLog, stats);
       messages.push(msg);
 
       if (msg.tool_calls && msg.tool_calls.length > 0) {
@@ -245,6 +251,10 @@ export class NexusAgent {
           });
         }
       } else {
+        const totalUsed = stats.promptTokens + stats.completionTokens;
+        const pct = totalUsed + stats.savedTokens > 0 ? Math.round((stats.savedTokens / (totalUsed + stats.savedTokens)) * 100) : 0;
+        onLog(`📊 Token Meter -> Used: ${totalUsed} | Saved: ${stats.savedTokens} (${pct}% saved)`);
+        if (statsOut) Object.assign(statsOut, stats, { totalUsed, savedPercent: pct });
         return msg.content;
       }
     }

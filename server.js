@@ -110,8 +110,9 @@ app.post('/api/agent', async (req, res) => {
     });
 
     logs.push(`🔌 Primary: [${provData.activeProvider.toUpperCase()}] | Fallbacks: ${activeFallbacks.length}`);
-    const output = await agent.run(task, (log) => logs.push(log));
-    res.json({ status: 'success', logs, output });
+    const tokenStats = {};
+    const output = await agent.run(task, (log) => logs.push(log), tokenStats);
+    res.json({ status: 'success', logs, output, tokenStats });
   } catch (err) {
     res.status(500).json({ status: 'error', logs, error: err.message });
   }
@@ -168,6 +169,7 @@ app.get('/', (req, res) => {
       <h3>Autonomous Penta-Engine AI &amp; Device Controller</h3>
       <textarea id="task" rows="3" placeholder="Example: Chromium engine se https://github.com ka screenshot ./github.png save karo aur device scan karo"></textarea>
       <button onclick="runTask()">▶ Run Autonomous AI</button>
+      <div id="token-meter" style="background:#010409;border:1px solid #1f6feb;padding:8px 12px;border-radius:6px;margin-top:8px;color:#58a6ff;font-size:12px;">📊 Token Meter: Ready (Compression Active)</div>
       <pre id="logs">Ready (Engines: Auto, Cheerio, JSDOM, Chromium, Playwright, Obscura)...</pre>
       <pre id="result" style="color:#fff;"></pre>
     </div>
@@ -379,6 +381,10 @@ app.get('/', (req, res) => {
       const data = await res.json();
       document.getElementById('logs').textContent = (data.logs || []).join('\\n');
       document.getElementById('result').textContent = data.output || data.error;
+      if (data.tokenStats && data.tokenStats.totalUsed !== undefined) {
+        const s = data.tokenStats;
+        document.getElementById('token-meter').innerHTML = "📊 <b>Tokens Used:</b> " + s.totalUsed + " (In: " + s.promptTokens + ", Out: " + s.completionTokens + ") | <span style=\"color:#3fb950\"><b>Saved:</b> " + s.savedTokens + " (" + s.savedPercent + "%)</span>";
+      }
     }
 
     checkLock();

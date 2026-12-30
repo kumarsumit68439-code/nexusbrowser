@@ -7,7 +7,7 @@ Autonomous multi-engine headless browser, native Rust engine, and AI device OS.
 * **Omnichannel Control:** Works via web dashboard, CLI, MCP server, Telegram, Discord, and WhatsApp.
 * **Automation & CDP:** Includes task scheduling, memory, and Chrome DevTools Protocol support.
 
-[![npm](https://shields.io)](https://npmjs.com)
+[![npm version](https://shields.io)](https://npmjs.com)
 
 ## Installation
 

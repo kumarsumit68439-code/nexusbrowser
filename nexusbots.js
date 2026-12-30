@@ -48,7 +48,7 @@ async function main() {
     }
 
     provConfig.apiKey = (await rl.question('3. Paste Primary API Key: ')).trim();
-    await fs.writeFile("./providers.json".existsSync("./providers.json") ? "./providers.json" : "./providers.default.json")) ? "./providers.json" ? "./providers.json" : "./providers.default.json") : "./providers.default.json"), JSON.stringify(provConfig, null, 2));
+    await fs.writeFile("./providers.json", JSON.stringify(provConfig, null, 2));
     console.log('✅ Synced with Dashboard (providers.json)!\n');
   }
 
@@ -57,7 +57,7 @@ async function main() {
     if (task.trim().toLowerCase() === 'exit') break;
     if (task.trim().toLowerCase() === 'reset') {
       provConfig.apiKey = '';
-      await fs.writeFile("./providers.json".existsSync("./providers.json") ? "./providers.json" : "./providers.default.json")) ? "./providers.json" ? "./providers.json" : "./providers.default.json") : "./providers.default.json"), JSON.stringify(provConfig, null, 2));
+      await fs.writeFile("./providers.json", JSON.stringify(provConfig, null, 2));
       console.log('🔄 Primary key cleared. Restart nexusbots or set via Web UI.');
       break;
     }

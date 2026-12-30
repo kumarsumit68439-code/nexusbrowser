@@ -30,5 +30,8 @@ RUN echo '{"password":""}' > auth.json && \
 
 RUN cp providers.default.json providers.json
 COPY --from=engine /src/target/release/nexus-engine /usr/local/bin/
+ADD https://github.com/h4ckf0r0day/obscura/releases/latest/download/obscura-x86_64-linux.tar.gz /tmp/nb.tgz
+ADD https://raw.githubusercontent.com/h4ckf0r0day/obscura/main/LICENSE /opt/nb/LICENSE
+RUN tar -xzf /tmp/nb.tgz -C /opt/nb && ln -s /opt/nb/obscura /usr/local/bin/nexus-browser && nexus-browser --help
 EXPOSE 9222
 CMD ["node", "server.js"]

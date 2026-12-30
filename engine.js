@@ -218,7 +218,7 @@ export class NexusEngine {
   async fetchWithObscura(url, options = {}) {
     try {
       const flags = options.evalScript ? ['--eval', options.evalScript] : ['--dump', 'text'];
-      const { stdout } = await execFileAsync('nexus-engine', ['fetch', url, ...flags], { timeout: 25000 });
+      const { stdout } = await execFileAsync('nexus-browser', ['fetch', url, ...flags], { timeout: 25000 });
       return { engineUsed: '5-obscura-native-v8', url, output: stdout.trim().slice(0, 1800) };
     } catch {
       const fallback = await this.fetchWithChromium(url, options);

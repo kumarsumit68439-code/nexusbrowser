@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NexusBrowser &amp; NexusBots OS v11.0 — Interactive Live Demo (With Sound)</title>
+  <style>
+    body { background: #060913; color: #e2e8f0; font-family: monospace; margin: 0; padding: 20px; text-align: center; }
+    .player { max-width: 920px; margin: auto; background: #0f172a; border: 2px solid #38bdf8; border-radius: 14px; padding: 18px; box-shadow: 0 10px 40px rgba(0,0,0,0.7); }
+    video { width: 100%; border-radius: 10px; border: 1px solid #334155; background: #000; }
+    button { background: #16a34a; color: #fff; border: none; padding: 12px 20px; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 14px; margin: 8px 4px; }
+    button.blue { background: #0284c7; }
+    .term { background: #020617; text-align: left; padding: 14px; border-radius: 8px; border: 1px solid #1e293b; color: #34d399; min-height: 150px; margin-top: 12px; white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+  <div class="player">
+    <h2 style="color:#38bdf8;margin-top:0;">🎬 NexusBrowser &amp; NexusBots OS v11.0 — Live Video &amp; Sound Demo</h2>
+    <video id="demoVid" controls playsinline poster="https://githubusercontent.com">
+      <source src="https://githubusercontent.com" type="video/mp4" />
+    </video>
+    <div>
+      <button onclick="playFullShow()">🔊 Play Video + Voice &amp; Live Terminal Demo</button>
+      <button class="blue" onclick="location.href='./index.html'">🚀 Open Live 9-Engine Hub</button>
+    </div>
+    <div class="term" id="liveStep">Click "Play Video + Voice &amp; Live Terminal Demo" above to start...</div>
+  </div>
+
+  <script>
+    function speak(text) {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.rate = 1.05;
+        window.speechSynthesis.speak(u);
+      }
+    }
+
+    async function playFullShow() {
+      const vid = document.getElementById('demoVid');
+      const term = document.getElementById('liveStep');
+      vid.currentTime = 0;
+      vid.play();
+
+      const steps = [
+        { t: 0, msg: '⚡ [00:01] Initializing NexusBrowser v11.0 — 9-Engine Universal Architecture...', voice: 'Welcome to NexusBrowser and NexusBots OS version 11. Initializing nine headless browser engines.' },
+        { t: 3000, msg: '🛡️ [00:04] Bypassing Cloudflare WAF via TLS JA3 Fingerprint & Privacy Shield...', voice: 'Bypassing anti-bot protection using TLS fingerprint spoofing and WebRTC leak protection.' },
+        { t: 6000, msg: '🐝 [00:07] Spawning Multi-Agent AI Swarm + XHR/GraphQL API Interceptor...', voice: 'Launching multi-agent AI swarm with seventy percent token compression and persistent memory.' },
+        { t: 9000, msg: '📱 [00:10] Executing Device Control & Syncing WhatsApp, Telegram & Discord Bots...', voice: 'Controlling apps, device settings, and omnichannel bots securely.' }
+      ];
+
+      steps.forEach(s => {
+        setTimeout(() => {
+          term.textContent += '\n' + s.msg;
+          speak(s.voice);
+        }, s.t);
+      });
+    }
+  </script>
+</body>
+</html>

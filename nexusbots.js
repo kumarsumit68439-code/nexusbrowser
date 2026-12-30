@@ -1,4 +1,9 @@
 #!/usr/bin/env node
+import { handleOwnCommand } from "./nexus_own.js";
+if (process.argv[2] === "own") {
+  await handleOwnCommand(process.argv.slice(3));
+  process.exit(0);
+}
 import fs from 'fs/promises';
 import readline from 'readline/promises';
 import { stdin as input, stdout as output } from 'process';

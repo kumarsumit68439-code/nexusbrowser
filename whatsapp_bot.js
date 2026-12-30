@@ -20,7 +20,6 @@ export async function sendWhatsAppMessage(to, text) {
   if (!cfg.enabled || !cfg.accessToken || !cfg.phoneNumberId) {
     return { error: 'WhatsApp Bot disabled ya credentials missing hain.' };
   }
-
   const res = await fetch(`https://facebook.com{cfg.phoneNumberId}/messages`, {
     method: 'POST',
     headers: {
@@ -35,4 +34,19 @@ export async function sendWhatsAppMessage(to, text) {
     })
   });
   return await res.json();
+}
+
+export class NexusWhatsAppBot {
+  constructor(agentRunner = null) {
+    this.agentRunner = agentRunner;
+  }
+  async start() {
+    const cfg = await getWhatsAppConfig();
+    if (!cfg.enabled) return { status: 'disabled' };
+    console.log('💬 NexusWhatsAppBot initialized');
+    return { status: 'running' };
+  }
+  async send(to, text) {
+    return await sendWhatsAppMessage(to, text);
+  }
 }

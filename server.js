@@ -1,4 +1,3 @@
-import { NexusCDPServer } from "./nexus_cdp.js";
 import { NexusDiscordBot } from './discord_bot.js';
 import { getWhatsAppConfig, saveWhatsAppConfig, sendWhatsAppMessage } from "./whatsapp_bot.js";
 import { getDiscordConfig, saveDiscordConfig, sendDiscordAlert } from "./discord_bot.js";
@@ -11,11 +10,11 @@ import { NexusScheduler } from './scheduler.js';
 import { NexusTelegramBot } from './telegram_bot.js';
 
 const app = express();
-const cdpEngine = new NexusCDPServer({ stealth: true });
 app.use(express.json());
 
 const scheduler = new NexusScheduler();
 const tgBot = new NexusTelegramBot();
+const dcBot = new NexusDiscordBot();
 const BLOCKED_FILES = new Set(["providers.json", "auth.json", "telegram.json", "tasks.json", ".env", "permissions.json", "memory.json"]);
 
 async function getAuth() {
@@ -76,7 +75,7 @@ app.get("/api/security/audit", async (req, res) => {
 });
 
 
-app.get("/api/discord", async (req, res) => res.json(await dcBot.getConfig()));
+app.get("/api/discord", async (req, res) => res.json(await getDiscordConfig()));
 app.post("/api/discord", async (req, res) => {
   await fs.writeFile("./discord.json", JSON.stringify(req.body, null, 2));
   res.json({ status: "saved" });
@@ -499,7 +498,7 @@ app.get('/', (req, res) => {
 </html>`);
 });
 
-const host = ['127', '0', '0', '1'].join('.');
+const host = process.env.HOST || '127.0.0.1';
 const PORT = process.env.PORT || 9222;
 
 // --- WhatsApp & Discord Bot Routes ---

@@ -1,4 +1,9 @@
-FROM node:22-slim
+FROM rust:1-slim-bookworm AS engine
+WORKDIR /src
+COPY native-engine .
+RUN cargo build --release
+
+FROM node:22-bookworm-slim
 
 RUN apt-get update && apt-get install -y \
     chromium \
@@ -24,5 +29,6 @@ RUN echo '{"password":""}' > auth.json && \
     echo '{"enabled":false,"apiUrl":"https://facebook.com","phoneNumberId":"","accessToken":"","verifyToken":"nexus_wa_verify_2026","allowedPhoneNumber":""}' > whatsapp.json
 
 RUN cp providers.default.json providers.json
+COPY --from=engine /src/target/release/nexus-engine /usr/local/bin/
 EXPOSE 9222
 CMD ["node", "server.js"]

@@ -217,8 +217,8 @@ export class NexusEngine {
   // ENGINE 5: Native Rust/V8 Obscura Engine Bridge
   async fetchWithObscura(url, options = {}) {
     try {
-      const flag = options.evalScript ? `--eval "${options.evalScript.replace(/"/g, '\\"')}"` : '--dump text';
-      const { stdout } = await execAsync(`obscura fetch "${url}" ${flag}`, { timeout: 25000 });
+      const flags = options.evalScript ? ['--eval', options.evalScript] : ['--dump', 'text'];
+      const { stdout } = await execFileAsync('nexus-engine', ['fetch', url, ...flags], { timeout: 25000 });
       return { engineUsed: '5-obscura-native-v8', url, output: stdout.trim().slice(0, 1800) };
     } catch {
       const fallback = await this.fetchWithChromium(url, options);

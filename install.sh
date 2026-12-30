@@ -7,4 +7,4 @@ fi
 cd "$REPO_DIR"
 npm install
 cp -n providers.default.json providers.json
-echo "NexusBrowser installed successfully!"
+echo "NexusBrowser v12.1.0 installed successfully!"

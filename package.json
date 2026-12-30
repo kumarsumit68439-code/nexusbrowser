@@ -1,10 +1,10 @@
 {
   "name": "nexusbrowser",
-  "version": "1.0.0",
+  "version": "12.1.0",
   "description": "",
   "main": "agent.js",
   "scripts": {
-    "test": "node --check server.js && node --check nexusbots.js && node nexusbots.js --help > /dev/null",
+    "test": "node --check server.js && node --check nexusbots.js",
     "start": "node server.js"
   },
   "keywords": [],

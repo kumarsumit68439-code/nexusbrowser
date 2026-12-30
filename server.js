@@ -1,3 +1,4 @@
+cx
 import { NexusDiscordBot } from './discord_bot.js';
 import { getWhatsAppConfig, saveWhatsAppConfig, sendWhatsAppMessage } from "./whatsapp_bot.js";
 import { getDiscordConfig, saveDiscordConfig, sendDiscordAlert } from "./discord_bot.js";
@@ -10,6 +11,14 @@ import { NexusScheduler } from './scheduler.js';
 import { NexusTelegramBot } from './telegram_bot.js';
 
 const app = express();
+app.use((req, res, next) => {
+  res.setHeader("Access-Control-Allow-Origin", "*");
+  res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization, x-nexus-password");
+  if (req.method === "OPTIONS") return res.sendStatus(204);
+  next();
+});
+
 app.use(express.json());
 
 const scheduler = new NexusScheduler();
@@ -181,38 +190,49 @@ app.get('/', (req, res) => {
 <html>
 <head>
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>NexusBots OS v6.0 - Complete AI Operating System</title>
+  <title>NexusBots OS v12 - Complete AI Operating System</title>
   <style>
-    body { background: #0d1117; color: #c9d1d9; font-family: monospace; padding: 14px; max-width: 900px; margin: auto; }
-    h2 { color: #58a6ff; margin-bottom: 8px; }
-    h3 { margin-top: 0; color: #79c0ff; }
-    textarea, input, select { width: 100%; background: #010409; color: #fff; border: 1px solid #30363d; padding: 10px; border-radius: 6px; margin: 5px 0; box-sizing: border-box; font-family: monospace; }
-    button { background: #238636; color: #fff; border: none; padding: 9px 14px; border-radius: 6px; cursor: pointer; font-weight: bold; margin-top: 6px; }
-    button.sec { background: #1f6feb; }
-    button.del { background: #da3633; padding: 6px 10px; font-size: 12px; }
-    .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
-    .tab-btn { background: #21262d; border: 1px solid #30363d; }
-    .tab-btn.active { background: #1f6feb; border-color: #58a6ff; }
-    .card { background: #161b22; border: 1px solid #30363d; padding: 14px; border-radius: 8px; margin-bottom: 16px; }
-    .fb-row { background: #0d1117; border: 1px solid #30363d; padding: 10px; border-radius: 6px; margin-top: 8px; }
-    label { display: inline-block; margin-right: 12px; margin-top: 6px; }
-    pre { background: #010409; padding: 12px; border-radius: 6px; overflow-x: auto; white-space: pre-wrap; color: #7ee787; border: 1px solid #21262d; }
-    .small { font-size: 12px; color: #8b949e; }
-    .hidden { display: none; }
-    #lock-screen { max-width: 400px; margin: 60px auto; text-align: center; }
-    img.preview { max-width: 100%; border-radius: 8px; border: 1px solid #30363d; margin-top: 10px; }
+    :root { --bg:#07071a; --glass:rgba(22,22,48,.72); --line:rgba(139,123,255,.28); --a:#8b5cf6; --b:#22d3ee; --text:#e8e9ff; }
+    * { box-sizing:border-box; }
+    body { margin:auto; max-width:940px; padding:16px; min-height:100vh; color:var(--text); font-family:system-ui,sans-serif; background:var(--bg); }
+    body::before { content:""; position:fixed; inset:-20%; z-index:-1; background:radial-gradient(circle at 20% 20%,#4c1d9566,transparent 40%),radial-gradient(circle at 80% 70%,#0e749066,transparent 40%); animation:drift 14s ease-in-out infinite alternate; }
+    @keyframes drift { to { transform:translate(6%,-5%) scale(1.1); } }
+    @keyframes rise { from { opacity:0; transform:translateY(14px); } }
+    @keyframes shine { to { background-position:200% 0; } }
+    h2 { background:linear-gradient(90deg,var(--a),var(--b),var(--a)); background-size:200% 0; -webkit-background-clip:text; background-clip:text; color:transparent; animation:shine 5s linear infinite; }
+    h3 { margin-top:0; color:#c4b5fd; }
+    .card { background:var(--glass); border:1px solid var(--line); border-radius:16px; padding:18px; margin-bottom:16px; backdrop-filter:blur(14px); box-shadow:0 12px 40px #0006; animation:rise .45s ease both; }
+    textarea,input,select { width:100%; margin:6px 0; padding:12px; border-radius:10px; background:#0b0b22; color:var(--text); border:1px solid var(--line); font-family:inherit; transition:.2s; }
+    textarea:focus,input:focus,select:focus { outline:none; border-color:var(--b); box-shadow:0 0 0 3px #22d3ee33; }
+    input[type=checkbox] { width:auto; accent-color:var(--a); }
+    button { margin-top:6px; padding:10px 16px; border:0; border-radius:10px; cursor:pointer; font-weight:600; color:#fff; background:linear-gradient(135deg,var(--a),#4f46e5); transition:.2s; }
+    button:hover { transform:translateY(-2px); box-shadow:0 8px 22px #8b5cf666; }
+    button:active { transform:scale(.97); }
+    button.sec { background:linear-gradient(135deg,#0891b2,#2563eb); }
+    button.del { background:linear-gradient(135deg,#e11d48,#be123c); font-size:12px; padding:7px 12px; }
+    .tabs { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px; }
+    .tab-btn { background:var(--glass); border:1px solid var(--line); }
+    .tab-btn.active { background:linear-gradient(135deg,var(--a),var(--b)); }
+    .fb-row { background:#0b0b22; border:1px solid var(--line); border-radius:10px; padding:12px; margin-top:8px; }
+    label { display:inline-block; margin:6px 12px 0 0; }
+    pre { background:#04040f; border:1px solid var(--line); border-radius:12px; padding:14px; white-space:pre-wrap; overflow-x:auto; color:#86efac; }
+    .small { font-size:12px; color:#9ca3c7; }
+    .hidden { display:none; }
+    #lock-screen { max-width:420px; margin:12vh auto; text-align:center; }
+    img.preview { max-width:100%; border-radius:12px; border:1px solid var(--line); margin-top:10px; }
+    @media (prefers-reduced-motion:reduce) { * { animation:none !important; transition:none !important; } }
   </style>
 </head>
 <body>
   <div id="lock-screen" class="card hidden">
-    <h2>🔒 NexusBots OS v6.0 Locked</h2>
+    <h2>🔒 NexusBots OS v12 Locked</h2>
     <input id="loginPass" type="password" placeholder="Enter Password..." onkeydown="if(event.key==='Enter') unlock()" />
     <button onclick="unlock()">🔓 Unlock OS</button>
     <p id="loginErr" style="color:#f85149;"></p>
   </div>
 
   <div id="main-app" class="hidden">
-    <h2>⚡ NexusBots OS v6.0 — Penta-Engine AI Operating System</h2>
+    <h2>⚡ NexusBots OS v12 — Penta-Engine AI Operating System</h2>
     <div class="tabs">
       <button id="btn-home" class="tab-btn active" onclick="switchTab('home')">🤖 AI Console</button>
       <button id="btn-files" class="tab-btn" onclick="switchTab('files'); loadFiles()">📂 Files &amp; Screenshots</button>
@@ -548,5 +568,5 @@ app.listen(PORT, host, async () => {
   await scheduler.reload();
   tgBot.start();
   dcBot.start();
-  console.log('🚀 NexusBots OS v6.0 (Penta-Engine + Scheduler + Telegram + Dashboard) live at: http://' + host + ':' + PORT);
+  console.log('🚀 NexusBots OS v12 (Penta-Engine + Scheduler + Telegram + Dashboard) live at: http://' + host + ':' + PORT);
 });

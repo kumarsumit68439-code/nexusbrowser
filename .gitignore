@@ -14,3 +14,9 @@ discord.json
 *.bak
 native-engine/target/
 discord.json
+
+# Sensitive Configs & Backups
+whatsapp.json
+discord.json
+obscura_session.json
+*.bak

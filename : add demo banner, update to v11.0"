@@ -1,0 +1,19 @@
+[1mdiff --git a/README.md b/README.md[m
+[1mindex f8b8d31..6239055 100644[m
+[1m--- a/README.md[m
+[1m+++ b/README.md[m
+[36m@@ -1,11 +1,12 @@[m
+[31m-[![NexusBots CI](https://github.com)](https://github.com)[m
+ [m
+[31m-# ⚡ NexusBrowser & NexusBots OS v9.1 (Hardened Developer Edition)[m
+[32m+[m[32m# ⚡ NexusBrowser & NexusBots OS v11.0[m
+ [m
+ **License:** MIT | **Platform:** Android (Termux) • Linux • Windows • macOS[m
+ [m
+ ![NexusBrowser Banner](./assets/nexusbrowser-banner.svg)[m
+ [m
+[32m+[m[32m![Live Demo](./assets/live-demo.svg)[m
+[32m+[m
+ ## 🚀 1. Octa-Engine Universal Browser Architecture[m
+ ![Octa Engine Matrix](./assets/octa-engine-matrix.svg)[m
+ - **8 Specialized Engines:** `auto` (3-Stage Cascade), `cheerio` (Static), `jsdom` (Safe V-DOM + Cookies + Forms), `chromium` (Stealth Puppeteer), `playwright`, `obscura` (Native Rust/V8 Bridge), `tls-stealth` (JA3 Anti-WAF), and `cdp-raw` (Direct DevTools WebSocket).[m

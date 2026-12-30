@@ -1,10 +1,10 @@
-#!/data/data/com.termux/files/usr/bin/bash
-echo "⚡ Installing NexusBots & NexusBrowser OS..."
-pkg update -y && pkg install -y git nodejs termux-api
-if [ ! -d "$HOME/nexusbrowser" ]; then
-  git clone https://github.com "$HOME/nexusbrowser"
+#!/usr/bin/env bash
+set -e
+REPO_DIR="$HOME/nexusbrowser"
+if [ ! -d "$REPO_DIR" ]; then
+  git clone https://github.com "$REPO_DIR"
 fi
-cd "$HOME/nexusbrowser"
+cd "$REPO_DIR"
 npm install
-npm link
-echo "✅ Installation Complete! Run 'nexusbots' for CLI or 'node server.js' for Web UI."
+cp -n providers.default.json providers.json
+echo "NexusBrowser installed successfully!"

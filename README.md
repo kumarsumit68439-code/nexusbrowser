@@ -1,42 +1,92 @@
+# ⚡ NexusBrowser & NexusBots OS v12.0.0.0.1
 
-# ⚡ NexusBrowser & NexusBots OS v11.0
+AI agent jo web browse karta hai aur aapke device par kaam karta hai.
 
-**License:** MIT | **Platform:** Android (Termux) • Linux • Windows • macOS
+![Banner](./assets/nexusbrowser-banner.svg)
 
-![NexusBrowser Banner](./assets/nexusbrowser-banner.svg)
+## Screenshots
+![Login](./assets/screen-login.png)
+![AI Console](./assets/screen-console.png)
+![Scheduler](./assets/screen-scheduler.png)
 
-![Live Demo](./assets/live-demo.svg)
+## Ye kaise kaam karta hai
+1. Aap dashboard, CLI, Telegram ya MCP se task dete ho.
+2. AI model decide karta hai ki kaunsa tool chalana hai.
+3. Permission check hone ke baad tool chalta hai (browser, search, files, terminal).
+4. Result wapas AI ko jata hai, aur kaam poora hone par jawab milta hai.
 
-## 🚀 1. Octa-Engine Universal Browser Architecture
-![Octa Engine Matrix](./assets/octa-engine-matrix.svg)
-- **8 Specialized Engines:** `auto` (3-Stage Cascade), `cheerio` (Static), `jsdom` (Safe V-DOM + Cookies + Forms), `chromium` (Stealth Puppeteer), `playwright`, `obscura` (Native Rust/V8 Bridge), `tls-stealth` (JA3 Anti-WAF), and `cdp-raw` (Direct DevTools WebSocket).
-- **Network XHR / GraphQL Interceptor:** Captures background JSON/GraphQL API endpoints directly.
+![Engines](./assets/octa-engine-matrix.svg)
 
-## 🛠️ 2. Developer God-Mode & Cognitive Swarm
-![Developer God Mode](./assets/dev-god-mode.svg)
-- **Isolated VM Sandbox:** Runs JavaScript inside a restricted `node:vm` context without host OS access.
-- **Multi-Agent Swarm & Long-Term Brain:** Parallel worker sub-agents + persistent semantic recall (`memory.js`).
-- **Token-Saver Compression:** Saves up to 70% tokens with live usage metrics and 60s cooldown key rotation.
+## Install aur Run
 
-![NexusAI Agents](./assets/nexusai-agents.svg)
+### Android (Termux)
+```bash
+pkg update && pkg install git nodejs
+git clone https://github.com/kumarsumit68439-code/nexusbrowser
+cd nexusbrowser
+npm install && npm link
+node server.js
+```
 
-## 🤖 3. Hardened NexusBots Device Controller
-![NexusBots Device Controller](./assets/nexusbots-device.svg)
-- **Zero Shell Injection:** Uses parameterized `execFile` arrays instead of raw shell strings.
-- **Protected Config Guard:** Blocks AI file tools from reading or overwriting `permissions.json`, `auth.json`, `providers.json`, and `telegram.json`.
+### Linux (Ubuntu / Debian)
+```bash
+sudo apt install git nodejs npm
+git clone https://github.com/kumarsumit68439-code/nexusbrowser
+cd nexusbrowser
+npm install && npm link
+node server.js
+```
 
-## 🖥️ 4. Secured Localhost & Remote Dashboard
-![Dashboard Pages Preview](./assets/dashboard-preview.svg)
-- **Local-Only Initial Password Setup:** Prevents remote password hijacking on exposed tunnels.
-- **Strict Telegram Whitelist:** Rejects all commands unless `allowedChatId` is explicitly configured.
+### macOS
+```bash
+brew install git node
+git clone https://github.com/kumarsumit68439-code/nexusbrowser
+cd nexusbrowser
+npm install && npm link
+node server.js
+```
 
-## ⚡ Quick Installation
-1. `git clone https://github.com/kumarsumit68439-code/nexusbrowser.git && cd nexusbrowser`
-2. `npm install && npm link`
-3. **CLI Agent:** `nexusbots`
-4. **Localhost Dashboard:** `node server.js` (`http://127.0.0.1:9222`)
-5. **24/7 Background Service:** `pm2 start ecosystem.config.cjs`
-6. **Remote Access Tunnel:** `bash tunnel.sh`
+### Windows (PowerShell)
+Git aur Node.js install karke:
+```powershell
+git clone https://github.com/kumarsumit68439-code/nexusbrowser
+cd nexusbrowser
+npm install
+npm link
+node server.js
+```
 
-## 📄 License
-Licensed under the [MIT License](./LICENSE) — Copyright (c) 2026 Sumit Jilowa.
+Node.js 20 ya naya rakho. Phir browser me http://127.0.0.1:9222 kholo aur password banao.
+
+## Commands
+| Command | Kaam |
+|---|---|
+| `nexusbots` | Terminal AI agent |
+| `node server.js` | Dashboard |
+| `node mcp.js` | MCP server (Claude, Cursor) |
+| `bash tunnel.sh` | Remote access (Termux, password zaroori) |
+| `pm2 start ecosystem.config.cjs` | 24/7 background |
+
+## Native engine
+```bash
+cd native-engine
+cargo build --release
+./target/release/nexus-engine fetch https://example.com
+./target/release/nexus-engine fetch https://example.com --dump html
+./target/release/nexus-engine fetch https://example.com --selector h1
+```
+
+## Test status
+| Platform | Status |
+|---|---|
+| Railway (Docker) | ✅ Deploy aur server start verified |
+| Termux | ⬜ Poora test baaki |
+| Linux | ⬜ Poora test baaki |
+| macOS | ⬜ Poora test baaki |
+| Windows | ⬜ Poora test baaki |
+
+## Security
+Strong password rakho, `allowTerminal` zarurat par hi on karo, aur API keys commit mat karo.
+
+## License
+MIT — see [LICENSE](./LICENSE). Copyright (c) 2026 Sumit Jilowa.

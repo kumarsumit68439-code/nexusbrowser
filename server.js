@@ -1,4 +1,4 @@
-cx
+
 import { NexusDiscordBot } from './discord_bot.js';
 import { getWhatsAppConfig, saveWhatsAppConfig, sendWhatsAppMessage } from "./whatsapp_bot.js";
 import { getDiscordConfig, saveDiscordConfig, sendDiscordAlert } from "./discord_bot.js";

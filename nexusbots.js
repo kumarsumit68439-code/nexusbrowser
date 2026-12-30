@@ -12,7 +12,7 @@ import { NexusAgent } from './agent.js';
 const rl = readline.createInterface({ input, output });
 
 async function loadAgent() {
-  const provConfig = JSON.parse(await fs.readFile('./providers.json', 'utf-8'));
+  const provConfig = JSON.parse(await fs.readFile((require("fs").existsSync("./providers.json") ? "./providers.json" : "./providers.default.json"), 'utf-8'));
   const preset = provConfig.presets[provConfig.activeProvider] || {};
   const activeFallbacks = (provConfig.fallbackPool || []).filter(f => f.apiKey && f.apiKey.trim() !== '');
 
@@ -48,7 +48,7 @@ async function main() {
     }
 
     provConfig.apiKey = (await rl.question('3. Paste Primary API Key: ')).trim();
-    await fs.writeFile('./providers.json', JSON.stringify(provConfig, null, 2));
+    await fs.writeFile((require("fs").existsSync("./providers.json") ? "./providers.json" : "./providers.default.json"), JSON.stringify(provConfig, null, 2));
     console.log('✅ Synced with Dashboard (providers.json)!\n');
   }
 
@@ -57,7 +57,7 @@ async function main() {
     if (task.trim().toLowerCase() === 'exit') break;
     if (task.trim().toLowerCase() === 'reset') {
       provConfig.apiKey = '';
-      await fs.writeFile('./providers.json', JSON.stringify(provConfig, null, 2));
+      await fs.writeFile((require("fs").existsSync("./providers.json") ? "./providers.json" : "./providers.default.json"), JSON.stringify(provConfig, null, 2));
       console.log('🔄 Primary key cleared. Restart nexusbots or set via Web UI.');
       break;
     }

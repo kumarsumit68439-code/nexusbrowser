@@ -1,6 +1,6 @@
 {
   "version": "11.5.0",
-  "description": "NexusBrowser & Obscura Hybrid Headless Browser Engine, AI Agent & MCP Server",
+  "description": "NexusBrowser & NexusBots OS - Autonomous Headless Browser, AI Mini-Computer & MCP Server",
   "homepage": "https://github.com",
   "license": "MIT",
   "url": "https://github.com",
@@ -21,16 +21,13 @@
     ],
     [
       "node.exe",
-      "obscura",
-      "$dir\\obscura-cli.js"
-    ],
-    [
-      "node.exe",
       "nexusbots",
       "$dir\\nexusbots.js"
     ]
   ],
-  "checkver": {
-    "github": "https://github.com"
+  "checkver": "github",
+  "autoupdate": {
+    "url": "https://github.com",
+    "extract_dir": "nexusbrowser-$version"
   }
 }

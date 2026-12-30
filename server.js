@@ -1,3 +1,4 @@
+import { NexusCDPServer } from "./nexus_cdp.js";
 import { NexusDiscordBot } from './discord_bot.js';
 import { getWhatsAppConfig, saveWhatsAppConfig, sendWhatsAppMessage } from "./whatsapp_bot.js";
 import { getDiscordConfig, saveDiscordConfig, sendDiscordAlert } from "./discord_bot.js";
@@ -10,6 +11,7 @@ import { NexusScheduler } from './scheduler.js';
 import { NexusTelegramBot } from './telegram_bot.js';
 
 const app = express();
+const cdpEngine = new NexusCDPServer({ stealth: true });
 app.use(express.json());
 
 const scheduler = new NexusScheduler();

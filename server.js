@@ -367,7 +367,7 @@ app.get('/', (req, res) => {
 
 
       const sec = await (await fetch("/api/security/audit", { headers: authHeaders() })).json();
-      const row = (ok, label) => "<div style=\"margin:4px 0;color:" + (ok ? "#3fb950" : "#f85149") + "\">" + (ok ? "✅ " : "⚠️ ") + label + "</div>";
+      const row = (ok, label) => "<div style='margin:4px 0;color:" + (ok ? "#3fb950" : "#f85149") + "'>" + (ok ? "✅ " : "⚠️ ") + label + "</div>";
       document.getElementById("security-audit-box").innerHTML = [
         row(sec.passwordLocked, "Master Dashboard Password Lock Active"),
         row(sec.localOnlySetup, "Local-Only Initial Password Guard (127.0.0.1)"),
@@ -488,7 +488,7 @@ app.get('/', (req, res) => {
       document.getElementById('result').textContent = data.output || data.error;
       if (data.tokenStats && data.tokenStats.totalUsed !== undefined) {
         const s = data.tokenStats;
-        document.getElementById('token-meter').innerHTML = "📊 <b>Tokens Used:</b> " + s.totalUsed + " (In: " + s.promptTokens + ", Out: " + s.completionTokens + ") | <span style=\"color:#3fb950\"><b>Saved:</b> " + s.savedTokens + " (" + s.savedPercent + "%)</span>";
+        document.getElementById('token-meter').innerHTML = "📊 <b>Tokens Used:</b> " + s.totalUsed + " (In: " + s.promptTokens + ", Out: " + s.completionTokens + ") | <span style='color:#3fb950'><b>Saved:</b> " + s.savedTokens + " (" + s.savedPercent + "%)</span>";
       }
     }
 

@@ -1,0 +1,36 @@
+{
+  "version": "11.5.0",
+  "description": "NexusBrowser & Obscura Hybrid Headless Browser Engine, AI Agent & MCP Server",
+  "homepage": "https://github.com",
+  "license": "MIT",
+  "url": "https://github.com",
+  "extract_dir": "nexusbrowser-main",
+  "depends": [
+    "nodejs"
+  ],
+  "post_install": [
+    "Push-Location \"$dir\"",
+    "npm install --omit=dev",
+    "Pop-Location"
+  ],
+  "bin": [
+    [
+      "node.exe",
+      "nexusbrowser",
+      "$dir\\index.js"
+    ],
+    [
+      "node.exe",
+      "obscura",
+      "$dir\\obscura-cli.js"
+    ],
+    [
+      "node.exe",
+      "nexusbots",
+      "$dir\\nexusbots.js"
+    ]
+  ],
+  "checkver": {
+    "github": "https://github.com"
+  }
+}

@@ -25,6 +25,7 @@
   },
   "bin": {
     "nexusbrowser": "./index.js",
-    "nexusbots": "./nexusbots.js"
+    "nexusbots": "./nexusbots.js",
+    "obscura": "./obscura-cli.js"
   }
 }

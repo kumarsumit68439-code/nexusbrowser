@@ -1,3 +1,4 @@
+import { ObscuraNexusCore } from "./nexus_skills.js";
 import { NexusDevTools } from './dev_tools.js';
 import fs from 'fs/promises';
 import { NexusEngine } from './engine.js';
